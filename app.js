@@ -1,4 +1,4 @@
-import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js";
+import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const room = (location.hash.slice(1).replace(/[^a-zA-Z0-9_-]/g, "") || DEFAULT_ROOM);
