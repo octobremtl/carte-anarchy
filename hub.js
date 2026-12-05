@@ -302,7 +302,7 @@ const RISK_TABLE = [[1, 2, 4, 6], [3, 5, 7, 10], [5, 8, 11, 13], [8, 12, 15, nul
 const LEVELS = ["Faible", "Normal", "Fort", "Extrême"];
 const COMP = ["", "Complication mineure", "Complication critique · +1 Anarchy", "Désastre · +2 Anarchy"];
 const MODE_LABEL = { nrm: "normal", adv: "avantage", dis: "désavantage" };
-const dcfg = { pool: 6, risk: 2, rr: 0, mode: "nrm" };
+const dcfg = { pool: 6, risk: 2, rr: 0, mode: "nrm", level: 1 }; // level : index dans LEVELS, null = nombre de dés de risque choisi à la main
 let rolls = {}, rollDay = "", unsubRolls = null, lastSeen = 0;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const d6 = (n) => { const a = new Uint32Array(Math.max(0, n)); crypto.getRandomValues(a); return [...a].map((x) => (x % 6) + 1); };
@@ -312,20 +312,27 @@ function syncDiceForm() {
   dcfg.pool = Math.max(1, Math.min(40, dcfg.pool));
   dcfg.risk = Math.max(0, Math.min(dcfg.pool, dcfg.risk));
   dcfg.rr = Math.max(0, Math.min(3, dcfg.rr));
+  // Niveau retenu : on recalcule les dés de risque selon la RR et la réserve
+  if (dcfg.level != null) {
+    const n = RISK_TABLE[dcfg.rr][dcfg.level];
+    if (n == null) dcfg.level = null; else dcfg.risk = Math.min(n, dcfg.pool);
+  }
+  dcfg.risk = Math.max(0, Math.min(dcfg.pool, dcfg.risk));
   $("dPool").textContent = dcfg.pool; $("dRisk").textContent = dcfg.risk; $("dRR").textContent = dcfg.rr;
   const row = RISK_TABLE[dcfg.rr];
   $("dLevels").replaceChildren(...LEVELS.map((l, i) => {
     const n = row[i];
-    const on = n != null && Math.min(n, dcfg.pool) === dcfg.risk;
+    const on = dcfg.level === i;
     return h("button", { type: "button", class: on ? "on" : "", disabled: n == null,
-      onclick: () => { dcfg.risk = Math.min(n, dcfg.pool); syncDiceForm(); } },
+      onclick: () => { dcfg.level = i; syncDiceForm(); } },
       l, h("small", {}, n == null ? "—" : (i === 3 ? n + "+" : n) + " dé" + (n > 1 ? "s" : "")));
   }));
   for (const b of $("dMode").children) b.classList.toggle("on", b.dataset.m === dcfg.mode);
   $("dSecWrap").hidden = !isGM(); $("dClear").hidden = !isGM();
 }
 $("dForm").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-s]"); if (b) { dcfg[b.dataset.s] += +b.dataset.d; syncDiceForm(); return; }
+  const b = e.target.closest("[data-s]");
+  if (b) { if (b.dataset.s === "risk") dcfg.level = null; dcfg[b.dataset.s] += +b.dataset.d; syncDiceForm(); return; }
   const m = e.target.closest("[data-m]"); if (m) { dcfg.mode = m.dataset.m; syncDiceForm(); }
 });
 
