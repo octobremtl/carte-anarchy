@@ -87,10 +87,11 @@ textarea.in{resize:vertical;line-height:1.45}
 .toprow{display:flex;gap:8px;align-items:center;margin-bottom:12px}.toprow .in{flex:1}
 .npcs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .npc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;cursor:pointer;font:inherit}
-.npc:hover{border-color:var(--mute)}
+.npc:hover{border-color:var(--mute)}.npc.ro{cursor:default}.npc.ro:hover{border-color:var(--line)}
 .pic{flex:none;width:52px;height:52px;border-radius:50%;background:#26333a center/cover no-repeat;display:grid;place-items:center;font:700 20px 'Chakra Petch';border:2px solid var(--pnj)}
 .pic.big{width:96px;height:96px;font-size:36px}
 .nm{flex:1;display:grid}.nm small{color:var(--mute)}
+.thr{display:flex;gap:10px;flex-wrap:wrap;font:600 13px Inter;font-variant-numeric:tabular-nums;margin-top:2px}.thr i{font-style:normal;font-weight:400;color:var(--mute)}
 .sec{color:#f2b632;font-style:normal;font-size:12px}
 .wb{font-size:11px;background:#5a1a2a;color:#ffc2cf;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .sheetbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -294,6 +295,6 @@ textarea.in{resize:vertical;line-height:1.45}
 </section>
 
 <script type="module" src="app.js?v=8"></script>
-<script type="module" src="hub.js?v=8"></script>
+<script type="module" src="hub.js?v=9"></script>
 </body>
 </html>

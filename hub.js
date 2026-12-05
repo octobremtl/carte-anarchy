@@ -142,18 +142,28 @@ const COMBAT = ["", "Nulle", "Faible", "Forte", "Extrême"];
 let openNpc = null, editNpc = false, npcFilter = "";
 function npcVisible(n) { return isGM() || !n.secret; }
 function renderPnj() {
+  // Les joueurs voient la liste (portrait, nom, rôle), mais pas le contenu des fiches.
+  if (!isGM()) { openNpc = null; editNpc = false; }
+  $("addNpc").hidden = !isGM();
   $("pnjList").hidden = !!openNpc; $("pnjSheet").hidden = !openNpc; $("pnjTop").hidden = !!openNpc;
   if (openNpc && !data.npcs[openNpc]) { openNpc = null; return renderPnj(); }
   if (openNpc) return editNpc ? renderNpcEdit() : renderNpcView();
-  const q = npcFilter.toLowerCase();
+  const q = npcFilter.toLowerCase(), gm = isGM();
   const rows = Object.entries(data.npcs || {}).filter(([, n]) => npcVisible(n))
-    .filter(([, n]) => !q || [n.name, n.role, n.keywords, n.pub].join(" ").toLowerCase().includes(q))
+    .filter(([, n]) => !q || (gm ? [n.name, n.role, n.keywords, n.pub] : [n.name, n.role]).join(" ").toLowerCase().includes(q))
     .sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "fr"));
   $("pnjList").replaceChildren(...(rows.length ? rows.map(([id, n]) => {
     const img = safeImg(n.img);
-    return h("button", { type: "button", class: "npc", onclick: () => { openNpc = id; editNpc = false; render(); scrollTo(0, 0); $("p-pnj").scrollTop = 0; } },
-      h("span", { class: "pic", style: img ? `background-image:url("${img}")` : "" }, img ? "" : (n.name || "?").slice(0, 1).toUpperCase()),
-      h("span", { class: "nm" }, h("b", {}, n.name || "Sans nom"), h("small", {}, n.role || ""), n.secret ? h("em", { class: "sec" }, "🔒 Secret") : null),
+    const pic = h("span", { class: "pic", style: img ? `background-image:url("${img}")` : "" }, img ? "" : (n.name || "?").slice(0, 1).toUpperCase());
+    if (!gm) return h("div", { class: "npc ro" }, pic, h("span", { class: "nm" }, h("b", {}, n.name || "Sans nom"), h("small", {}, n.role || "")));
+    const arm = num(n.armor), F = num(n.F);
+    return h("button", { type: "button", class: "npc", onclick: () => { openNpc = id; editNpc = false; render(); $("p-pnj").scrollTop = 0; } },
+      pic,
+      h("span", { class: "nm" }, h("b", {}, n.name || "Sans nom"), h("small", {}, n.role || ""),
+        h("span", { class: "thr" },
+          h("span", {}, h("i", {}, arm ? `Phys. (arm. ${arm})` : "Phys."), " " + thresholds(F + arm).join("/")),
+          h("span", {}, h("i", {}, "Ment."), " " + thresholds(num(n.V) + num(n.prot)).join("/"))),
+        n.secret ? h("em", { class: "sec" }, "🔒 Secret") : null),
       woundBadge(n));
   }) : [h("p", { class: "mute" }, q ? "Aucun PNJ ne correspond." : "Aucun PNJ pour l'instant.")]));
 }
