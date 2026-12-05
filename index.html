@@ -40,23 +40,57 @@ dialog input[type=text],dialog input[type=password],dialog select{width:100%;hei
 dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw button.on{border-color:#fff}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000d;padding:8px 14px;border-radius:10px;z-index:9;display:none}
-@media(max-width:600px){.lbl{display:none}h1 small{display:none}}
+#empty span{display:block}
+#banner{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);z-index:5;display:none;gap:6px;align-items:center;flex-wrap:wrap;background:#3a1323ee;border:1px solid var(--acc);border-radius:12px;padding:6px 8px}
+#banner span{flex:1;min-width:150px;font-size:14px}#banner .b{min-height:34px}
+.mute{color:var(--mute)}
+dialog.wide{width:min(560px,calc(100% - 24px))}
+#scList{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:60vh;overflow:auto}
+.sc{border:1px solid var(--line);border-radius:12px;padding:10px;background:#0e1214}
+.sc.live{border-color:var(--acc)}.sc.cur{box-shadow:inset 3px 0 0 var(--pj)}
+.scH{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.scH input{flex:1;min-width:0;height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+.tag{font-size:12px;color:var(--acc);white-space:nowrap}
+.sc .row{display:flex;flex-wrap:wrap;gap:6px}.sc .b{min-height:36px;padding:0 10px;font-size:14px}
+.danger{color:#ff7a9c}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px}
+@media(max-width:600px){.lbl{display:none}.b{min-width:38px;padding:0 9px}header{gap:5px}}
 </style>
 </head>
 <body>
 <div id="stage"><div id="world"><img id="map" alt=""><canvas id="grid"></canvas></div></div>
-<div id="empty"><div><b>Aucune carte pour l'instant</b>Le MJ doit téléverser une image de carte.</div></div>
+<div id="empty"><div><b id="emptyT">Chargement…</b><span id="emptyD"></span></div></div>
 
 <header>
   <span class="dot" id="dot" title="Connexion"></span>
-  <h1 id="title">Carte de scène<small id="room"></small></h1>
+  <h1 id="title">Carte de scène</h1>
   <button class="b" id="bAdd" title="Ajouter un jeton">＋<span class="lbl"> Jeton</span></button>
   <button class="b" id="bFit" title="Recentrer">⤢</button>
   <button class="b" id="bGrid" title="Grille">#</button>
   <button class="b" id="bGridCfg" title="Réglages de la grille" hidden>⚙</button>
-  <button class="b" id="bMap" title="Changer la carte" hidden>🗺<span class="lbl"> Carte</span></button>
+  <button class="b" id="bScenes" title="Scènes" hidden>🎬<span class="lbl"> Scènes</span></button>
   <button class="b" id="bGM" title="Mode MJ">MJ</button>
 </header>
+
+<div id="banner"><span id="bnTxt"></span><button class="b pri" id="bnShow">Montrer aux joueurs</button><button class="b" id="bnBack">Revenir</button></div>
+
+<dialog id="dScenes" class="wide">
+  <h2>Scènes</h2>
+  <p id="scEmpty" class="mute">Aucune scène. Crée la première avec une image de carte.</p>
+  <ul id="scList"></ul>
+  <div class="acts"><button class="b" id="scClose" autofocus>Fermer</button><button class="b pri" id="scNew">＋ Nouvelle scène</button></div>
+</dialog>
+
+<dialog id="dNew">
+  <h2>Nouvelle scène</h2>
+  <label for="nName">Nom</label>
+  <input type="text" id="nName" maxlength="40">
+  <label for="nImg">Image de la carte</label>
+  <input type="file" id="nImg" accept="image/*">
+  <label class="chk"><input type="checkbox" id="nPJ"> Reprendre les jetons des joueurs</label>
+  <label class="chk"><input type="checkbox" id="nShow"> Montrer tout de suite aux joueurs</label>
+  <div class="acts"><button class="b" id="nCancel">Annuler</button><button class="b pri" id="nOk">Créer</button></div>
+</dialog>
 
 <div id="sheet">
   <div class="row" style="margin-bottom:8px">
@@ -68,7 +102,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
     <button class="b" id="sSmall">Taille −</button>
     <button class="b" id="sBig">Taille +</button>
     <button class="b" id="sImg">Image…</button>
-    <button class="b" id="sDel" style="margin-left:auto;color:#ff7a9c">Supprimer</button>
+    <button class="b danger" id="sDel" style="margin-left:auto">Supprimer</button>
   </div>
 </div>
 
@@ -116,6 +150,6 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 <input type="file" id="fTok" accept="image/*" hidden>
 <div id="toast"></div>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

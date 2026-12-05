@@ -1,69 +1,88 @@
-import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=5";
+import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const room = (location.hash.slice(1).replace(/[^a-zA-Z0-9_-]/g, "") || DEFAULT_ROOM);
-$("room").textContent = "· " + room;
 
 const COLORS = ["#2fb6c9", "#3cc67a", "#f2b632", "#9b6cf0", "#e8366f", "#ff7a3c", "#e6eef0", "#6b7b82"];
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-/* ---------- Stockage : Firebase ou local ---------- */
+/* ---------- Stockage : Firebase ou local ----------
+   Données d'une salle :
+     scenes/<id>   {name, created, cell, ox, oy, snap, gridAll}   (léger, pour la liste)
+     maps/<id>     {data, w, h}                                   (image de la carte)
+     stokens/<id>/<jeton>  {name, kind, x, y, color, img, hidden, size}
+     active        <id de la scène montrée aux joueurs>
+*/
 async function makeBackend() {
   if (firebaseConfig.apiKey) {
     const V = "10.12.2";
     const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
     const fdb = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
-    const app = initializeApp(firebaseConfig);
-    const db = fdb.getDatabase(app);
-    const base = `rooms/${room}`;
-    const r = (p) => fdb.ref(db, `${base}/${p}`);
+    const db = fdb.getDatabase(initializeApp(firebaseConfig));
+    const r = (p) => fdb.ref(db, `rooms/${room}/${p}`);
     return {
       onConn: (cb) => fdb.onValue(fdb.ref(db, ".info/connected"), (s) => cb(!!s.val())),
-      onMap: (cb) => fdb.onValue(r("map"), (s) => cb(s.val())),
-      onTokens: (cb) => fdb.onValue(r("tokens"), (s) => cb(s.val() || {})),
-      setMap: (m) => fdb.set(r("map"), m),
-      updMap: (p) => fdb.update(r("map"), p),
-      setToken: (id, t) => fdb.set(r("tokens/" + id), t),
-      updToken: (id, p) => fdb.update(r("tokens/" + id), p),
-      delToken: (id) => fdb.remove(r("tokens/" + id)),
+      on: (p, cb) => fdb.onValue(r(p), (s) => cb(s.val())),
+      get: async (p) => (await fdb.get(r(p))).val(),
+      set: (p, v) => fdb.set(r(p), v),
+      upd: (p, v) => fdb.update(r(p), v),
+      del: (p) => fdb.remove(r(p)),
     };
   }
   // Mode local (test) : localStorage, synchronisé entre onglets du même navigateur.
-  const K = "carte-" + room;
-  let st = { map: null, tokens: {} };
-  try { st = JSON.parse(localStorage.getItem(K)) || st; } catch {}
-  const subs = { map: [], tokens: [] };
-  const emit = () => { subs.map.forEach((f) => f(st.map)); subs.tokens.forEach((f) => f({ ...st.tokens })); };
-  const save = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) { toast("Stockage local plein"); } emit(); };
-  addEventListener("storage", (e) => { if (e.key === K) { try { st = JSON.parse(e.newValue) || st; } catch {} emit(); } });
-  toast("Mode local : Firebase n'est pas encore configuré");
+  const K = "carte2-" + room;
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(K)) || {}; } catch {}
+  const subs = new Set();
+  const at = (p) => p.split("/").reduce((o, k) => (o == null ? undefined : o[k]), st) ?? null;
+  const put = (p, v) => {
+    const ks = p.split("/"); let o = st;
+    for (const k of ks.slice(0, -1)) o = (o[k] && typeof o[k] === "object") ? o[k] : (o[k] = {});
+    if (v == null) delete o[ks.at(-1)]; else o[ks.at(-1)] = v;
+  };
+  const emit = () => subs.forEach((s) => s.cb(structuredClone(at(s.p))));
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch { toast("Stockage local plein"); } emit(); };
+  addEventListener("storage", (e) => { if (e.key === K) { try { st = JSON.parse(e.newValue) || {}; } catch {} emit(); } });
+  toast("Mode local : Firebase n'est pas configuré");
   return {
     onConn: (cb) => cb(true),
-    onMap: (cb) => { subs.map.push(cb); cb(st.map); },
-    onTokens: (cb) => { subs.tokens.push(cb); cb({ ...st.tokens }); },
-    setMap: async (m) => { st.map = m; save(); },
-    updMap: async (p) => { if (st.map) { st.map = { ...st.map, ...p }; save(); } },
-    setToken: async (id, t) => { st.tokens[id] = t; save(); },
-    updToken: async (id, p) => { if (st.tokens[id]) { st.tokens[id] = { ...st.tokens[id], ...p }; save(); } },
-    delToken: async (id) => { delete st.tokens[id]; save(); },
+    on: (p, cb) => { const s = { p, cb }; subs.add(s); cb(structuredClone(at(p))); return () => subs.delete(s); },
+    get: async (p) => structuredClone(at(p)),
+    set: async (p, v) => { put(p, structuredClone(v)); save(); },
+    upd: async (p, v) => { const cur = at(p); if (cur && typeof cur === "object") { Object.assign(cur, structuredClone(v)); save(); } else { put(p, structuredClone(v)); save(); } },
+    del: async (p) => { put(p, null); save(); },
   };
 }
 
 /* ---------- État ---------- */
 let be;
-let map = null;            // {data, w, h, cell}
-let tokens = {};           // id -> {name, kind, x, y, color, img, hidden, size}
+let scenes = {};           // id -> meta
+let active = null;         // scène montrée aux joueurs
+let gmView = null;         // scène que le MJ prépare (null = suit la scène active)
+let viewId = null;         // scène affichée sur cet écran
+let mapData = null;        // {data,w,h} de la scène affichée
+let map = null;            // mapData + réglages de grille de la scène
+let tokens = {};
 let isGM = false;
 try { isGM = localStorage.getItem("carte-gm") === GM_PIN; } catch {}
 let sel = null;
 let view = { s: 1, x: 0, y: 0 };
 let showGrid = false;
-let dragging = null;       // {id, ox, oy, moved, last}
+let dragging = null;
+let unsubMap = null, unsubTok = null;
+let loaded = { scenes: false, active: false };
 
 const stage = $("stage"), world = $("world"), mapImg = $("map"), grid = $("grid");
 
 function toast(msg, ms = 2600) {
   const t = $("toast"); t.textContent = msg; t.style.display = "block";
   clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = "none"), ms);
+}
+// Bouton à double appui pour les actions destructrices.
+function confirmTap(btn, label, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; action(); return; }
+  btn.dataset.armed = "1"; btn.textContent = "Confirmer ?";
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
 }
 
 /* ---------- Images ---------- */
@@ -91,6 +110,45 @@ async function shrinkToken(file) {
   return c.toDataURL("image/png");
 }
 
+/* ---------- Choix de la scène affichée ---------- */
+function computeView() {
+  const want = (isGM && gmView && scenes[gmView]) ? gmView : (active && scenes[active] ? active : null);
+  if (want !== viewId) switchTo(want);
+  renderBanner(); renderTitle();
+  if ($("dScenes").open) renderSceneList();
+}
+function switchTo(id) {
+  unsubMap?.(); unsubTok?.(); unsubMap = unsubTok = null;
+  viewId = id; mapData = null; tokens = {}; closeSheet();
+  for (const k of Object.keys(els)) { els[k].remove(); delete els[k]; }
+  mapImg.dataset.v = "";
+  if (id) {
+    unsubMap = be.on("maps/" + id, (m) => { mapData = m && m.data ? m : null; composeMap(); });
+    unsubTok = be.on("stokens/" + id, (t) => { tokens = t || {}; if (map) renderTokens(); if (sel) openSheet(sel); });
+  }
+  composeMap();
+}
+function composeMap() {
+  const meta = scenes[viewId] || {};
+  map = mapData ? { ...mapData, cell: meta.cell || Math.round(Math.min(mapData.w, mapData.h) / 20), ox: meta.ox || 0, oy: meta.oy || 0, snap: !!meta.snap, gridAll: !!meta.gridAll, ...gridPending } : null;
+  renderMap();
+}
+function renderTitle() {
+  $("title").firstChild.textContent = (viewId && scenes[viewId]?.name) || "Carte de scène";
+}
+function renderBanner() {
+  const b = $("banner");
+  const prep = isGM && viewId && viewId !== active;
+  b.style.display = prep ? "flex" : "none";
+  if (prep) $("bnTxt").textContent = `Préparation : les joueurs voient ${scenes[active]?.name || "rien"}`;
+}
+$("bnShow").onclick = () => showToPlayers(viewId);
+$("bnBack").onclick = () => { gmView = null; computeView(); };
+async function showToPlayers(id) {
+  if (!id) return;
+  await be.set("active", id); gmView = null; toast(`« ${scenes[id]?.name || "Scène"} » est montrée aux joueurs`);
+}
+
 /* ---------- Rendu ---------- */
 function applyView() {
   world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
@@ -98,39 +156,43 @@ function applyView() {
 }
 function fit() {
   if (!map) return;
-  const W = innerWidth, H = innerHeight - 60;
+  const top = $("banner").style.display === "flex" ? 104 : 60;
+  const W = innerWidth, H = innerHeight - top;
   view.s = Math.min(W / map.w, H / map.h) * 0.95;
-  view.x = (W - map.w * view.s) / 2; view.y = 60 + (H - map.h * view.s) / 2;
+  view.x = (W - map.w * view.s) / 2; view.y = top + (H - map.h * view.s) / 2;
   applyView();
 }
 function tokPx(t) { return (map?.cell || 60) * (t.size || 1); }
-// Aimante une position (fraction 0..1) sur la grille, selon la taille du jeton.
 function snapXY(t, x, y) {
   if (!map?.snap) return { x, y };
-  const c = map.cell || 60, n = t.size || 1, half = n * c / 2;
+  const c = map.cell || 60, half = (t.size || 1) * c / 2;
   const sx = (v, o) => o + Math.round((v - o - half) / c) * c + half;
-  const px = sx(x * map.w, map.ox || 0), py = sx(y * map.h, map.oy || 0);
-  return { x: Math.min(1, Math.max(0, px / map.w)), y: Math.min(1, Math.max(0, py / map.h)) };
+  return { x: Math.min(1, Math.max(0, sx(x * map.w, map.ox || 0) / map.w)), y: Math.min(1, Math.max(0, sx(y * map.h, map.oy || 0) / map.h)) };
 }
-
 function drawGrid() {
-  if (!map) return;
+  const vis = !!map && (showGrid || map.gridAll);
+  $("bGrid").classList.toggle("on", vis);
+  if (!map) { grid.style.display = "none"; return; }
   grid.width = map.w; grid.height = map.h;
   const g = grid.getContext("2d"), c = Math.max(5, map.cell || 60);
   const ox = (map.ox || 0) % c, oy = (map.oy || 0) % c;
   g.clearRect(0, 0, map.w, map.h); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 1;
   for (let x = ox; x <= map.w; x += c) { g.beginPath(); g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, map.h); g.stroke(); }
   for (let y = oy; y <= map.h; y += c) { g.beginPath(); g.moveTo(0, Math.round(y) + .5); g.lineTo(map.w, Math.round(y) + .5); g.stroke(); }
-  const vis = showGrid || !!map.gridAll;
   grid.style.display = vis ? "block" : "none";
-  $("bGrid").classList.toggle("on", vis);
 }
-
 function renderMap() {
-  $("empty").style.display = map ? "none" : "grid";
-  if (!map) { mapImg.removeAttribute("src"); return; }
-  if (mapImg.dataset.v !== map.data.slice(-40)) {
-    mapImg.dataset.v = map.data.slice(-40);
+  const e = $("empty");
+  e.style.display = map ? "none" : "grid";
+  if (!map) {
+    mapImg.removeAttribute("src"); grid.style.display = "none";
+    $("emptyT").textContent = viewId ? "Chargement de la carte…" : "Aucune scène pour l'instant";
+    $("emptyD").textContent = viewId ? "" : (isGM ? "Ouvre le gestionnaire de scènes (🎬) pour en créer une." : "Le MJ n'a pas encore montré de scène.");
+    return;
+  }
+  const v = viewId + map.data.length + map.data.slice(-40);
+  if (mapImg.dataset.v !== v) {
+    mapImg.dataset.v = v;
     mapImg.src = map.data; mapImg.width = map.w; mapImg.height = map.h;
     world.style.width = map.w + "px"; world.style.height = map.h + "px";
     fit();
@@ -141,11 +203,10 @@ function renderMap() {
 const els = {};
 function canMove(t) { return isGM || t.kind === "pj"; }
 function initials(n) { return (n || "?").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase(); }
-
 function renderTokens() {
   const ids = new Set();
   for (const [id, t] of Object.entries(tokens)) {
-    if (t.hidden && !isGM) continue;
+    if (!t || (t.hidden && !isGM)) continue;
     ids.add(id);
     let el = els[id];
     if (!el) {
@@ -173,9 +234,10 @@ function renderTokens() {
 /* ---------- Mode MJ ---------- */
 function applyGM() {
   $("bGM").classList.toggle("on", isGM);
-  $("bMap").hidden = !isGM; $("bGridCfg").hidden = !isGM;
+  $("bGridCfg").hidden = !isGM; $("bScenes").hidden = !isGM;
   $("aKindWrap").hidden = !isGM; $("aHidWrap").hidden = !isGM;
-  renderTokens(); if (sel) openSheet(sel);
+  if (!isGM) gmView = null;
+  computeView(); renderMap(); if (sel) openSheet(sel);
 }
 $("bGM").onclick = () => {
   if (isGM) { isGM = false; try { localStorage.removeItem("carte-gm"); } catch {} applyGM(); toast("Mode joueur"); return; }
@@ -189,31 +251,108 @@ $("gOk").onclick = () => {
   } else toast("Code incorrect");
 };
 $("gPin").onkeydown = (e) => { if (e.key === "Enter") $("gOk").click(); };
-
-/* ---------- Carte ---------- */
-$("bMap").onclick = () => $("fMap").click();
-$("fMap").onchange = async (e) => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  toast("Préparation de la carte…", 10000);
-  try {
-    const m = await shrinkMap(f);
-    m.cell = map?.cell || Math.round(Math.min(m.w, m.h) / 20);
-    await be.setMap(m); toast("Carte envoyée");
-  } catch (err) { console.error(err); toast("Échec de l'envoi de la carte"); }
-};
 $("bFit").onclick = fit;
 $("bGrid").onclick = () => {
   if (map?.gridAll && !showGrid) return toast("Le MJ affiche la grille pour tout le monde");
   showGrid = !showGrid; drawGrid();
 };
 
+/* ---------- Gestionnaire de scènes (MJ) ---------- */
+let replaceFor = null;
+$("bScenes").onclick = () => { renderSceneList(); $("dScenes").showModal(); };
+$("scClose").onclick = () => $("dScenes").close();
+function sortedScenes() {
+  return Object.entries(scenes).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+}
+function btn(label, cls, fn) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "b " + (cls || ""); b.textContent = label;
+  b.onclick = (e) => fn(b, e); return b;
+}
+function renderSceneList() {
+  const list = $("scList"); list.replaceChildren();
+  const rows = sortedScenes();
+  $("scEmpty").style.display = rows.length ? "none" : "block";
+  for (const [id, s] of rows) {
+    const li = document.createElement("li");
+    li.className = "sc" + (id === active ? " live" : "") + (id === viewId ? " cur" : "");
+    const head = document.createElement("div"); head.className = "scH";
+    const name = document.createElement("input"); name.type = "text"; name.value = s.name || "Scène"; name.maxLength = 40;
+    name.setAttribute("aria-label", "Nom de la scène");
+    name.onchange = () => be.upd("scenes/" + id, { name: name.value.trim() || "Scène" });
+    const tag = document.createElement("span"); tag.className = "tag";
+    tag.textContent = id === active ? "Montrée aux joueurs" : (id === viewId ? "Ouverte" : "");
+    head.append(name, tag);
+    const acts = document.createElement("div"); acts.className = "row";
+    if (id !== viewId) acts.append(btn("Ouvrir", "", () => { gmView = id === active ? null : id; computeView(); $("dScenes").close(); }));
+    if (id !== active) acts.append(btn("Montrer aux joueurs", "pri", async () => { await showToPlayers(id); computeView(); $("dScenes").close(); }));
+    acts.append(btn("Changer l'image", "", () => { replaceFor = id; $("fMap").click(); }));
+    acts.append(btn("Dupliquer", "", () => duplicateScene(id)));
+    if (id !== active) acts.append(btn("Supprimer", "danger", (b) => confirmTap(b, "Supprimer", () => deleteScene(id))));
+    li.append(head, acts); list.append(li);
+  }
+}
+async function deleteScene(id) {
+  if (gmView === id) gmView = null;
+  await be.del("stokens/" + id); await be.del("maps/" + id); await be.del("scenes/" + id);
+  toast("Scène supprimée");
+}
+async function duplicateScene(id) {
+  const nid = newId(), s = scenes[id];
+  const [m, t] = await Promise.all([be.get("maps/" + id), be.get("stokens/" + id)]);
+  if (m) await be.set("maps/" + nid, m);
+  if (t) await be.set("stokens/" + nid, t);
+  await be.set("scenes/" + nid, { ...s, name: (s.name || "Scène") + " (copie)", created: Date.now() });
+  toast("Scène dupliquée");
+}
+$("fMap").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; const id = replaceFor; replaceFor = null;
+  if (!f || !id) return;
+  toast("Préparation de la carte…", 10000);
+  try { await be.set("maps/" + id, await shrinkMap(f)); toast("Image remplacée"); }
+  catch (err) { console.error(err); toast("Échec de l'envoi de la carte"); }
+};
+
+// Nouvelle scène
+$("scNew").onclick = () => {
+  $("nName").value = "Scène " + (Object.keys(scenes).length + 1);
+  $("nImg").value = ""; $("nPJ").checked = true; $("nShow").checked = !active;
+  $("dNew").showModal();
+};
+$("nCancel").onclick = () => $("dNew").close();
+$("nOk").onclick = async () => {
+  const f = $("nImg").files[0];
+  if (!f) return toast("Choisis une image de carte");
+  $("nOk").disabled = true; toast("Préparation de la carte…", 15000);
+  try {
+    const m = await shrinkMap(f), id = newId();
+    await be.set("maps/" + id, m);
+    // Reprendre les jetons PJ de la scène ouverte, en rang au centre
+    if ($("nPJ").checked && viewId) {
+      const pjs = Object.values(tokens).filter((t) => t && t.kind === "pj");
+      const out = {}, cell = Math.round(Math.min(m.w, m.h) / 20);
+      pjs.forEach((t, i) => {
+        out[newId() + i] = { ...t, hidden: false, x: (m.w / 2 + (i - (pjs.length - 1) / 2) * cell * 1.2) / m.w, y: 0.5 };
+      });
+      if (pjs.length) await be.set("stokens/" + id, out);
+    }
+    await be.set("scenes/" + id, { name: $("nName").value.trim() || "Scène", created: Date.now(), snap: false, gridAll: false });
+    if ($("nShow").checked) { await be.set("active", id); gmView = null; }
+    else gmView = id;
+    $("dNew").close(); $("dScenes").close(); computeView();
+    toast($("nShow").checked ? "Scène créée et montrée aux joueurs" : "Scène créée en préparation");
+  } catch (err) { console.error(err); toast("Échec de la création"); }
+  $("nOk").disabled = false;
+};
+
 /* ---------- Réglages de grille (MJ) ---------- */
 let gridT = null, gridPending = {};
-function gridSet(p) {          // aperçu immédiat, écriture regroupée
+function gridSet(p) {
+  if (!viewId || !map) return;
   Object.assign(map, p); Object.assign(gridPending, p);
   syncGridDlg(); drawGrid(); renderTokens();
   clearTimeout(gridT);
-  gridT = setTimeout(() => { const q = gridPending; gridPending = {}; be.updMap(q); }, 250);
+  const id = viewId;
+  gridT = setTimeout(() => { const q = gridPending; gridPending = {}; be.upd("scenes/" + id, q); }, 250);
 }
 function syncGridDlg() {
   const c = map.cell || 60;
@@ -236,14 +375,15 @@ $("gOy").oninput = () => gridSet({ oy: +$("gOy").value });
 $("gShow").onchange = () => gridSet({ gridAll: $("gShow").checked });
 $("gSnap").onchange = async () => {
   gridSet({ snap: $("gSnap").checked });
-  if (map.snap) for (const [id, t] of Object.entries(tokens)) {   // réaligne les jetons existants
+  if (map.snap) for (const [id, t] of Object.entries(tokens)) {
     const p = snapXY(t, t.x, t.y);
-    if (p.x !== t.x || p.y !== t.y) await be.updToken(id, p);
+    if (p.x !== t.x || p.y !== t.y) await be.upd(`stokens/${viewId}/${id}`, p);
   }
 };
 $("gClose").onclick = () => $("dGrid").close();
 
-/* ---------- Ajout de jeton ---------- */
+/* ---------- Jetons ---------- */
+const tokPath = (id) => `stokens/${viewId}/${id}`;
 let addColor = COLORS[0];
 $("aCol").replaceChildren(...COLORS.map((c) => {
   const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.title = c;
@@ -259,14 +399,13 @@ $("bAdd").onclick = () => {
 };
 $("aCancel").onclick = () => $("dAdd").close();
 $("aOk").onclick = async () => {
+  if (!map || !viewId) return $("dAdd").close();
   const name = $("aName").value.trim() || "Jeton";
   const kind = isGM ? $("aKind").value : "pj";
   let img = "";
   try { if ($("aImg").files[0]) img = await shrinkToken($("aImg").files[0]); } catch { toast("Image illisible"); }
-  // au centre de la vue
   const cx = (innerWidth / 2 - view.x) / view.s / map.w, cy = (innerHeight / 2 - view.y) / view.s / map.h;
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await be.setToken(id, {
+  await be.set(tokPath(newId()), {
     name, kind, color: kind === "pnj" && addColor === COLORS[0] ? "#e8366f" : addColor,
     img, size: 1, hidden: isGM && $("aHid").checked,
     ...snapXY({ size: 1 }, Math.min(.98, Math.max(.02, cx)), Math.min(.98, Math.max(.02, cy))),
@@ -274,33 +413,32 @@ $("aOk").onclick = async () => {
   $("dAdd").close();
 };
 
-/* ---------- Fiche du jeton sélectionné ---------- */
 function openSheet(id) {
   const t = tokens[id]; if (!t) return closeSheet();
   sel = id; $("sheet").style.display = "block";
   if (document.activeElement !== $("sName")) $("sName").value = t.name || "";
   $("sName").disabled = !canMove(t);
-  $("sGM").style.display = isGM ? "flex" : (t.kind === "pj" ? "flex" : "none");
+  $("sGM").style.display = isGM || t.kind === "pj" ? "flex" : "none";
   $("sHide").hidden = !isGM; $("sDel").hidden = !isGM;
   $("sHide").textContent = t.hidden ? "Révéler" : "Masquer";
   renderTokens();
 }
 function closeSheet() { sel = null; $("sheet").style.display = "none"; $("sName").blur(); renderTokens(); }
 $("sClose").onclick = closeSheet;
-$("sName").onchange = () => sel && be.updToken(sel, { name: $("sName").value.trim().slice(0, 30) || "Jeton" });
-$("sHide").onclick = () => sel && be.updToken(sel, { hidden: !tokens[sel].hidden });
+$("sName").onchange = () => sel && be.upd(tokPath(sel), { name: $("sName").value.trim().slice(0, 30) || "Jeton" });
+$("sHide").onclick = () => sel && be.upd(tokPath(sel), { hidden: !tokens[sel].hidden });
 function resize(d) {
   if (!sel) return; const t = tokens[sel];
   const size = Math.min(4, Math.max(.5, (t.size || 1) + d));
-  be.updToken(sel, { size, ...snapXY({ size }, t.x, t.y) });
+  be.upd(tokPath(sel), { size, ...snapXY({ size }, t.x, t.y) });
 }
 $("sSmall").onclick = () => resize(map?.snap ? -1 : -.5);
 $("sBig").onclick = () => resize(map?.snap ? 1 : .5);
-$("sDel").onclick = () => { if (sel) { const id = sel; closeSheet(); be.delToken(id); } };
+$("sDel").onclick = () => confirmTap($("sDel"), "Supprimer", () => { if (sel) { const id = sel; closeSheet(); be.del(tokPath(id)); } });
 $("sImg").onclick = () => $("fTok").click();
 $("fTok").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f || !sel) return;
-  try { await be.updToken(sel, { img: await shrinkToken(f) }); } catch { toast("Image illisible"); }
+  try { await be.upd(tokPath(sel), { img: await shrinkToken(f) }); } catch { toast("Image illisible"); }
 };
 
 /* ---------- Glisser, déplacer, zoomer ---------- */
@@ -312,21 +450,20 @@ stage.addEventListener("pointerdown", (e) => {
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   stage.setPointerCapture(e.pointerId);
   const tokEl = e.target.closest?.(".tok");
-  if (ptrs.size === 2) {   // pincement
+  if (ptrs.size === 2) {
     dragging = null; pan = null;
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, vx: view.x, vy: view.y };
     return;
   }
-  if (tokEl) {
-    const id = tokEl.dataset.id, t = tokens[id];
+  if (tokEl && map) {
+    const id = tokEl.dataset.id, t = tokens[id]; if (!t) return;
     const w = toWorld(e.clientX, e.clientY);
-    dragging = { id, ox: w.x - t.x * map.w, oy: w.y - t.y * map.h, moved: false, last: 0, can: canMove(t), sx: e.clientX, sy: e.clientY };
+    dragging = { id, ox: w.x - t.x * map.w, oy: w.y - t.y * map.h, moved: false, last: 0, can: canMove(t), sx: e.clientX, sy: e.clientY, scene: viewId };
   } else {
     pan = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
   }
 });
-
 stage.addEventListener("pointermove", (e) => {
   if (!ptrs.has(e.pointerId)) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -339,26 +476,27 @@ stage.addEventListener("pointermove", (e) => {
   }
   if (dragging) {
     if (Math.hypot(e.clientX - dragging.sx, e.clientY - dragging.sy) > 4) dragging.moved = true;
-    if (!dragging.can || !dragging.moved) return;
+    if (!dragging.can || !dragging.moved || dragging.scene !== viewId || !map) return;
     const w = toWorld(e.clientX, e.clientY);
     const raw = { x: Math.min(1, Math.max(0, (w.x - dragging.ox) / map.w)), y: Math.min(1, Math.max(0, (w.y - dragging.oy) / map.h)) };
     const { x, y } = snapXY(tokens[dragging.id] || {}, raw.x, raw.y);
-    const el = els[dragging.id]; el.style.left = x * map.w + "px"; el.style.top = y * map.h + "px";
+    const el = els[dragging.id]; if (!el) return;
+    el.style.left = x * map.w + "px"; el.style.top = y * map.h + "px";
     dragging.x = x; dragging.y = y;
     const now = performance.now();
-    if (now - dragging.last > 150) { dragging.last = now; be.updToken(dragging.id, { x, y }); }
+    if (now - dragging.last > 150) { dragging.last = now; be.upd(tokPath(dragging.id), { x, y }); }
   } else if (pan) {
     if (Math.hypot(e.clientX - pan.sx, e.clientY - pan.sy) > 4) pan.moved = true;
     view.x = pan.vx + e.clientX - pan.sx; view.y = pan.vy + e.clientY - pan.sy; applyView();
   }
 });
-
 function endPtr(e) {
   ptrs.delete(e.pointerId);
   if (pinch) { if (ptrs.size < 2) pinch = null; pan = null; dragging = null; return; }
   if (dragging) {
     const d = dragging; dragging = null;
-    if (d.moved && d.can && d.x != null) be.updToken(d.id, { x: d.x, y: d.y });
+    if (d.scene !== viewId) return;
+    if (d.moved && d.can && d.x != null) be.upd(tokPath(d.id), { x: d.x, y: d.y });
     else if (!d.moved) openSheet(d.id);
   } else if (pan) {
     if (!pan.moved && sel) closeSheet();
@@ -367,7 +505,6 @@ function endPtr(e) {
 }
 stage.addEventListener("pointerup", endPtr);
 stage.addEventListener("pointercancel", endPtr);
-
 stage.addEventListener("wheel", (e) => {
   e.preventDefault();
   const s = Math.min(8, Math.max(.1, view.s * Math.exp(-e.deltaY * 0.0015)));
@@ -376,18 +513,36 @@ stage.addEventListener("wheel", (e) => {
 }, { passive: false });
 addEventListener("resize", () => { if (map && !dragging) applyView(); });
 
+/* ---------- Reprise de l'ancienne carte unique ---------- */
+async function migrateLegacy() {
+  if (Object.keys(scenes).length) return;
+  const old = await be.get("map");
+  if (!old || !old.data) return;
+  const t = await be.get("tokens");
+  const id = "s1";
+  await be.set("maps/" + id, { data: old.data, w: old.w, h: old.h });
+  if (t) await be.set("stokens/" + id, t);
+  await be.set("scenes/" + id, { name: "Scène 1", created: Date.now(), cell: old.cell || null, ox: old.ox || 0, oy: old.oy || 0, snap: !!old.snap, gridAll: !!old.gridAll });
+  await be.set("active", id);
+  await be.del("map"); await be.del("tokens");
+}
+
 /* ---------- Démarrage ---------- */
 (async () => {
-  try {
-    be = await makeBackend();
-  } catch (err) {
-    console.error(err); toast("Connexion impossible à la base de données", 8000); return;
-  }
+  try { be = await makeBackend(); }
+  catch (err) { console.error(err); toast("Connexion impossible à la base de données", 8000); return; }
   be.onConn((ok) => $("dot").classList.toggle("ok", ok));
-  be.onMap((m) => {
-    map = m && m.data ? { ...m, ...gridPending } : null; renderMap();
-    if (map && $("dGrid").open && !Object.keys(gridPending).length) syncGridDlg();
+  be.on("scenes", (s) => {
+    scenes = s || {};
+    const first = !loaded.scenes; loaded.scenes = true;
+    if (first) migrateLegacy().catch(console.error);
+    composeMap(); computeView();
   });
-  be.onTokens((t) => { tokens = t; if (map) renderTokens(); if (sel) openSheet(sel); });
+  be.on("active", (a) => {
+    const changed = loaded.active && a !== active;
+    active = a || null; loaded.active = true;
+    computeView();
+    if (changed && !isGM) toast("Nouvelle scène : " + (scenes[active]?.name || ""));
+  });
   applyGM();
 })();
