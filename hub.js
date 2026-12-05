@@ -182,7 +182,9 @@ function renderNpcView() {
   const sheet = $("pnjSheet"); sheet.replaceChildren(...[
     h("div", { class: "sheetbar" },
       h("button", { type: "button", class: "b", onclick: () => { openNpc = null; render(); top0(); } }, "← PNJ"),
-      h("button", { type: "button", class: "b", onclick: () => { editNpc = true; render(); top0(); } }, "Modifier")),
+      h("button", { type: "button", class: "b", onclick: () => { editNpc = true; render(); top0(); } }, "Modifier"),
+      isGM() ? h("button", { type: "button", class: "b secbtn" + (n.secret ? " on" : ""), style: "margin-left:auto",
+        onclick: () => be.upd(path, { secret: !n.secret }) }, n.secret ? "🔒 Secret" : "👁 Visible des joueurs") : null),
     h("div", { class: "fh" },
       h("div", { class: "pic big", style: img ? `background-image:url("${img}")` : "" }, img ? "" : (n.name || "?").slice(0, 1)),
       h("div", {}, h("h2", {}, n.name || "Sans nom"), h("p", { class: "role" }, [n.role, n.meta].filter(Boolean).join(" · ")),
@@ -234,6 +236,7 @@ function renderNpcEdit() {
       h("button", { type: "button", class: "b", onclick: () => pic.click() }, "Portrait…"), pic,
       h("button", { type: "button", class: "b danger", onclick: (e) => confirmTap(e.currentTarget, "Supprimer", () => { openNpc = null; be.del(path); }) }, "Supprimer")),
     h("div", { class: "form" },
+      isGM() ? h("label", { class: "chk wide secbox" }, h("input", { type: "checkbox", checked: !!n.secret, onchange: (e) => be.upd(path, { secret: e.target.checked }) }), "PNJ secret (invisible pour les joueurs)") : null,
       f("name", "Nom", { wide: true }), f("role", "Rôle", { ph: "Face militaire, garde corpo…" }), f("meta", "Métatype", { ph: "Humain, nain…" }),
       h("div", { class: "attrs edit wide" },
         ATTRS.map(([k, l]) => f(k, l, { type: "number" })), f("AN", "Anarchy", { type: "number" }), f("ESS", "Essence", { type: "number", step: "0.5" })),
@@ -248,7 +251,6 @@ function renderNpcEdit() {
       f("quotes", "Répliques", { area: true, wide: true, rows: 2 }),
       f("pub", "Notes (visibles par tous)", { area: true, wide: true, rows: 3 }),
       isGM() ? f("gm", "🔒 Notes du MJ (cachées aux joueurs)", { area: true, wide: true, rows: 3 }) : null,
-      isGM() ? h("label", { class: "chk wide" }, h("input", { type: "checkbox", checked: !!n.secret, onchange: (e) => be.upd(path, { secret: e.target.checked }) }), "PNJ secret (invisible pour les joueurs)") : null,
     ));
 }
 $("addNpc").onclick = async () => {
