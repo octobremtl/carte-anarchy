@@ -12,7 +12,7 @@ export const firebaseConfig = {
   appId: "1:908054143696:web:7feead670ae7b7643434d5"
 };
 
-export const GM_PIN = "MrJohnson-Paie";
+export const GM_PIN = "DanDM";
 
 // Nom de la salle par défaut (on peut en ouvrir d'autres avec #nom-de-salle dans l'adresse).
 export const DEFAULT_ROOM = "anarchy";
