@@ -21,6 +21,7 @@ async function makeBackend() {
       onMap: (cb) => fdb.onValue(r("map"), (s) => cb(s.val())),
       onTokens: (cb) => fdb.onValue(r("tokens"), (s) => cb(s.val() || {})),
       setMap: (m) => fdb.set(r("map"), m),
+      updMap: (p) => fdb.update(r("map"), p),
       setToken: (id, t) => fdb.set(r("tokens/" + id), t),
       updToken: (id, p) => fdb.update(r("tokens/" + id), p),
       delToken: (id) => fdb.remove(r("tokens/" + id)),
@@ -40,6 +41,7 @@ async function makeBackend() {
     onMap: (cb) => { subs.map.push(cb); cb(st.map); },
     onTokens: (cb) => { subs.tokens.push(cb); cb({ ...st.tokens }); },
     setMap: async (m) => { st.map = m; save(); },
+    updMap: async (p) => { if (st.map) { st.map = { ...st.map, ...p }; save(); } },
     setToken: async (id, t) => { st.tokens[id] = t; save(); },
     updToken: async (id, p) => { if (st.tokens[id]) { st.tokens[id] = { ...st.tokens[id], ...p }; save(); } },
     delToken: async (id) => { delete st.tokens[id]; save(); },
@@ -102,15 +104,26 @@ function fit() {
   applyView();
 }
 function tokPx(t) { return (map?.cell || 60) * (t.size || 1); }
+// Aimante une position (fraction 0..1) sur la grille, selon la taille du jeton.
+function snapXY(t, x, y) {
+  if (!map?.snap) return { x, y };
+  const c = map.cell || 60, n = t.size || 1, half = n * c / 2;
+  const sx = (v, o) => o + Math.round((v - o - half) / c) * c + half;
+  const px = sx(x * map.w, map.ox || 0), py = sx(y * map.h, map.oy || 0);
+  return { x: Math.min(1, Math.max(0, px / map.w)), y: Math.min(1, Math.max(0, py / map.h)) };
+}
 
 function drawGrid() {
   if (!map) return;
   grid.width = map.w; grid.height = map.h;
-  const g = grid.getContext("2d"), c = map.cell || 60;
-  g.clearRect(0, 0, map.w, map.h); g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 1;
-  for (let x = 0; x <= map.w; x += c) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, map.h); g.stroke(); }
-  for (let y = 0; y <= map.h; y += c) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(map.w, y + .5); g.stroke(); }
-  grid.style.display = showGrid ? "block" : "none";
+  const g = grid.getContext("2d"), c = Math.max(5, map.cell || 60);
+  const ox = (map.ox || 0) % c, oy = (map.oy || 0) % c;
+  g.clearRect(0, 0, map.w, map.h); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 1;
+  for (let x = ox; x <= map.w; x += c) { g.beginPath(); g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, map.h); g.stroke(); }
+  for (let y = oy; y <= map.h; y += c) { g.beginPath(); g.moveTo(0, Math.round(y) + .5); g.lineTo(map.w, Math.round(y) + .5); g.stroke(); }
+  const vis = showGrid || !!map.gridAll;
+  grid.style.display = vis ? "block" : "none";
+  $("bGrid").classList.toggle("on", vis);
 }
 
 function renderMap() {
@@ -160,7 +173,7 @@ function renderTokens() {
 /* ---------- Mode MJ ---------- */
 function applyGM() {
   $("bGM").classList.toggle("on", isGM);
-  $("bMap").hidden = !isGM;
+  $("bMap").hidden = !isGM; $("bGridCfg").hidden = !isGM;
   $("aKindWrap").hidden = !isGM; $("aHidWrap").hidden = !isGM;
   renderTokens(); if (sel) openSheet(sel);
 }
@@ -189,7 +202,46 @@ $("fMap").onchange = async (e) => {
   } catch (err) { console.error(err); toast("Échec de l'envoi de la carte"); }
 };
 $("bFit").onclick = fit;
-$("bGrid").onclick = () => { showGrid = !showGrid; $("bGrid").classList.toggle("on", showGrid); drawGrid(); };
+$("bGrid").onclick = () => {
+  if (map?.gridAll && !showGrid) return toast("Le MJ affiche la grille pour tout le monde");
+  showGrid = !showGrid; drawGrid();
+};
+
+/* ---------- Réglages de grille (MJ) ---------- */
+let gridT = null, gridPending = {};
+function gridSet(p) {          // aperçu immédiat, écriture regroupée
+  Object.assign(map, p); Object.assign(gridPending, p);
+  syncGridDlg(); drawGrid(); renderTokens();
+  clearTimeout(gridT);
+  gridT = setTimeout(() => { const q = gridPending; gridPending = {}; be.updMap(q); }, 250);
+}
+function syncGridDlg() {
+  const c = map.cell || 60;
+  $("gCell").value = c; $("gCellV").textContent = c;
+  $("gOx").max = $("gOy").max = c - 1;
+  $("gOx").value = (map.ox || 0) % c; $("gOxV").textContent = $("gOx").value;
+  $("gOy").value = (map.oy || 0) % c; $("gOyV").textContent = $("gOy").value;
+  $("gSnap").checked = !!map.snap; $("gShow").checked = !!map.gridAll;
+}
+$("bGridCfg").onclick = () => {
+  if (!map) return toast("Il faut d'abord une carte");
+  $("gCell").max = Math.max(300, Math.round(Math.min(map.w, map.h) / 3));
+  syncGridDlg(); $("dGrid").showModal();
+};
+$("gCell").oninput = () => gridSet({ cell: +$("gCell").value });
+$("gMinus").onclick = () => gridSet({ cell: Math.max(10, (map.cell || 60) - 1) });
+$("gPlus").onclick = () => gridSet({ cell: (map.cell || 60) + 1 });
+$("gOx").oninput = () => gridSet({ ox: +$("gOx").value });
+$("gOy").oninput = () => gridSet({ oy: +$("gOy").value });
+$("gShow").onchange = () => gridSet({ gridAll: $("gShow").checked });
+$("gSnap").onchange = async () => {
+  gridSet({ snap: $("gSnap").checked });
+  if (map.snap) for (const [id, t] of Object.entries(tokens)) {   // réaligne les jetons existants
+    const p = snapXY(t, t.x, t.y);
+    if (p.x !== t.x || p.y !== t.y) await be.updToken(id, p);
+  }
+};
+$("gClose").onclick = () => $("dGrid").close();
 
 /* ---------- Ajout de jeton ---------- */
 let addColor = COLORS[0];
@@ -217,7 +269,7 @@ $("aOk").onclick = async () => {
   await be.setToken(id, {
     name, kind, color: kind === "pnj" && addColor === COLORS[0] ? "#e8366f" : addColor,
     img, size: 1, hidden: isGM && $("aHid").checked,
-    x: Math.min(.98, Math.max(.02, cx)), y: Math.min(.98, Math.max(.02, cy)),
+    ...snapXY({ size: 1 }, Math.min(.98, Math.max(.02, cx)), Math.min(.98, Math.max(.02, cy))),
   });
   $("dAdd").close();
 };
@@ -237,8 +289,13 @@ function closeSheet() { sel = null; $("sheet").style.display = "none"; $("sName"
 $("sClose").onclick = closeSheet;
 $("sName").onchange = () => sel && be.updToken(sel, { name: $("sName").value.trim().slice(0, 30) || "Jeton" });
 $("sHide").onclick = () => sel && be.updToken(sel, { hidden: !tokens[sel].hidden });
-$("sSmall").onclick = () => sel && be.updToken(sel, { size: Math.max(.5, (tokens[sel].size || 1) - .5) });
-$("sBig").onclick = () => sel && be.updToken(sel, { size: Math.min(4, (tokens[sel].size || 1) + .5) });
+function resize(d) {
+  if (!sel) return; const t = tokens[sel];
+  const size = Math.min(4, Math.max(.5, (t.size || 1) + d));
+  be.updToken(sel, { size, ...snapXY({ size }, t.x, t.y) });
+}
+$("sSmall").onclick = () => resize(map?.snap ? -1 : -.5);
+$("sBig").onclick = () => resize(map?.snap ? 1 : .5);
 $("sDel").onclick = () => { if (sel) { const id = sel; closeSheet(); be.delToken(id); } };
 $("sImg").onclick = () => $("fTok").click();
 $("fTok").onchange = async (e) => {
@@ -284,7 +341,8 @@ stage.addEventListener("pointermove", (e) => {
     if (Math.hypot(e.clientX - dragging.sx, e.clientY - dragging.sy) > 4) dragging.moved = true;
     if (!dragging.can || !dragging.moved) return;
     const w = toWorld(e.clientX, e.clientY);
-    const x = Math.min(1, Math.max(0, (w.x - dragging.ox) / map.w)), y = Math.min(1, Math.max(0, (w.y - dragging.oy) / map.h));
+    const raw = { x: Math.min(1, Math.max(0, (w.x - dragging.ox) / map.w)), y: Math.min(1, Math.max(0, (w.y - dragging.oy) / map.h)) };
+    const { x, y } = snapXY(tokens[dragging.id] || {}, raw.x, raw.y);
     const el = els[dragging.id]; el.style.left = x * map.w + "px"; el.style.top = y * map.h + "px";
     dragging.x = x; dragging.y = y;
     const now = performance.now();
@@ -326,7 +384,10 @@ addEventListener("resize", () => { if (map && !dragging) applyView(); });
     console.error(err); toast("Connexion impossible à la base de données", 8000); return;
   }
   be.onConn((ok) => $("dot").classList.toggle("ok", ok));
-  be.onMap((m) => { map = m && m.data ? m : null; renderMap(); });
+  be.onMap((m) => {
+    map = m && m.data ? { ...m, ...gridPending } : null; renderMap();
+    if (map && $("dGrid").open && !Object.keys(gridPending).length) syncGridDlg();
+  });
   be.onTokens((t) => { tokens = t; if (map) renderTokens(); if (sel) openSheet(sel); });
   applyGM();
 })();

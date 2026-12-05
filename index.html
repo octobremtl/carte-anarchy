@@ -53,6 +53,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <button class="b" id="bAdd" title="Ajouter un jeton">＋<span class="lbl"> Jeton</span></button>
   <button class="b" id="bFit" title="Recentrer">⤢</button>
   <button class="b" id="bGrid" title="Grille">#</button>
+  <button class="b" id="bGridCfg" title="Réglages de la grille" hidden>⚙</button>
   <button class="b" id="bMap" title="Changer la carte" hidden>🗺<span class="lbl"> Carte</span></button>
   <button class="b" id="bGM" title="Mode MJ">MJ</button>
 </header>
@@ -85,6 +86,23 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <input type="file" id="aImg" accept="image/*">
   <label style="display:flex;gap:8px;align-items:center" id="aHidWrap"><input type="checkbox" id="aHid"> Caché aux joueurs</label>
   <div class="acts"><button class="b" id="aCancel">Annuler</button><button class="b pri" id="aOk">Ajouter</button></div>
+</dialog>
+
+<dialog id="dGrid">
+  <h2>Grille</h2>
+  <label for="gCell">Taille d'une case : <b id="gCellV"></b> px</label>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="b" id="gMinus" type="button">−</button>
+    <input type="range" id="gCell" min="10" max="300" step="1" style="flex:1">
+    <button class="b" id="gPlus" type="button">+</button>
+  </div>
+  <label for="gOx">Décalage horizontal : <b id="gOxV"></b> px</label>
+  <input type="range" id="gOx" min="0" max="300" step="1" style="width:100%">
+  <label for="gOy">Décalage vertical : <b id="gOyV"></b> px</label>
+  <input type="range" id="gOy" min="0" max="300" step="1" style="width:100%">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input type="checkbox" id="gSnap"> Aimanter les jetons sur les cases</label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="gShow"> Afficher la grille chez tous</label>
+  <div class="acts"><button class="b pri" id="gClose">Fermer</button></div>
 </dialog>
 
 <dialog id="dGM">
