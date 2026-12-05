@@ -112,6 +112,11 @@ textarea.in{resize:vertical;line-height:1.45}
 .stories{display:grid;gap:10px}.st h3{margin:0;font:700 18px 'Chakra Petch';flex:1}.st .sh{display:flex;gap:8px;align-items:center}
 .st.pin{border-color:#6b5a22}.st.secret{border-style:dashed;border-color:#f2b632}
 .st .row{display:flex;gap:14px;flex-wrap:wrap}
+/* ---- Modèles PNJ ---- */
+.tpls{display:grid;gap:6px;max-height:42vh;overflow:auto;margin-bottom:10px}
+.tpl{display:flex;gap:8px;align-items:center;text-align:left;background:#0e1214;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer}
+.tpl.on{border-color:var(--acc);background:#2a1019}.tpl b{flex:1}.tpl small{color:var(--mute);font-size:12px;white-space:nowrap}
+.tsel{margin:4px 0 8px;font:700 16px 'Chakra Petch'}
 /* ---- Dés ---- */
 .roller{gap:12px}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
@@ -249,7 +254,7 @@ textarea.in{resize:vertical;line-height:1.45}
 
 <section class="panel" id="p-pnj" hidden>
   <div class="pin-wrap">
-    <div id="pnjTop" class="toprow"><input type="search" id="pnjQ" class="in" placeholder="Chercher un PNJ…" aria-label="Chercher un PNJ"><button class="b pri" id="addNpc" type="button">＋ PNJ</button></div>
+    <div id="pnjTop" class="toprow"><input type="search" id="pnjQ" class="in" placeholder="Chercher un PNJ…" aria-label="Chercher un PNJ"><button class="b" id="tplNpc" type="button">📚 Modèle</button><button class="b pri" id="addNpc" type="button">＋ PNJ</button></div>
     <div id="pnjList" class="npcs"></div>
     <div id="pnjSheet" hidden></div>
   </div>
@@ -290,11 +295,34 @@ textarea.in{resize:vertical;line-height:1.45}
   </div>
 </section>
 
+<dialog id="dTpl" class="wide">
+  <h2>PNJ à partir d'un modèle</h2>
+  <div id="tplImport" hidden>
+    <p class="mute small">Aucun modèle dans la base. Importe le fichier <b>modeles-pnj-anarchy2.json</b> (une seule fois, il reste ensuite dans Firebase).</p>
+    <input type="file" id="tplFile" accept=".json,application/json">
+  </div>
+  <div id="tplPick">
+    <div class="toprow"><input type="search" id="tplQ" class="in" placeholder="Chercher (ganger, mage, goule…)" aria-label="Chercher un modèle"></div>
+    <div class="seg" id="tplCats" style="margin-bottom:10px"></div>
+    <div id="tplList" class="tpls"></div>
+    <div id="tplCfg" hidden>
+      <p class="tsel" id="tplSel"></p>
+      <div class="rgrid">
+        <label class="fld"><span>Nom du PNJ</span><input type="text" id="tplName" class="in" maxlength="40"></label>
+        <label class="fld" id="tplMetaWrap"><span>Métatype</span><select id="tplMeta" class="in"><option value="humain">Humain</option><option value="elfe">Elfe (CHA +1)</option><option value="nain">Nain (VOL +1)</option><option value="ork">Ork (FOR +1)</option><option value="troll">Troll (FOR +2)</option></select></label>
+        <label class="fld" id="tplTierWrap"><span>Puissance</span><select id="tplTier" class="in"></select></label>
+      </div>
+      <p class="mute small" id="tplPrev"></p>
+    </div>
+  </div>
+  <div class="acts"><button class="b sm" id="tplReimport" type="button" style="margin-right:auto">Réimporter…</button><button class="b" id="tplCancel" type="button">Fermer</button><button class="b pri" id="tplOk" type="button" disabled>Créer le PNJ</button></div>
+</dialog>
+
 <section class="panel runs" id="p-runs" hidden>
   <iframe id="runsFrame" title="Babillard des runs"></iframe>
 </section>
 
 <script type="module" src="app.js?v=8"></script>
-<script type="module" src="hub.js?v=11"></script>
+<script type="module" src="hub.js?v=12"></script>
 </body>
 </html>

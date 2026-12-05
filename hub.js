@@ -426,3 +426,81 @@ let first = "carte"; try { first = sessionStorage.getItem("hub-tab") || "carte";
 go(TABS.some(([t]) => t === first) ? first : "carte");
 if (window.hub) start(); else window.addEventListener("hub:ready", start, { once: true });
 window.addEventListener("hub:gm", render);
+
+/* =====================================================================
+   MODÈLES DE PNJ (importés par le MJ dans hub/templates, jamais dans le code public)
+   ===================================================================== */
+const META = { humain: {}, elfe: { C: 1 }, nain: { V: 1 }, ork: { F: 1 }, troll: { F: 2 } };
+const META_LABEL = { humain: "Humain", elfe: "Elfe", nain: "Nain", ork: "Ork", troll: "Troll" };
+let tpls = null, tplCat = "Tous", tplSelId = null;
+function tplStats(t) {
+  const s = { F: t.F, A: t.A, V: t.V, L: t.L, C: t.C, armor: t.armor || 0 };
+  if (t.tiers) Object.assign(s, t.tiers[+$("tplTier").value || 0]);
+  else if (t.meta) for (const [k, d] of Object.entries(META[$("tplMeta").value] || {})) s[k] += d;
+  return s;
+}
+function renderTplPreview() {
+  const t = tpls?.[tplSelId]; if (!t) return;
+  const s = tplStats(t);
+  $("tplPrev").textContent = `FOR ${s.F} · AGI ${s.A} · VOL ${s.V} · LOG ${s.L} · CHA ${s.C} · Armure ${s.armor} — seuils physiques ${thresholds(s.F + s.armor).join("/")}, mentaux ${thresholds(s.V + (t.prot || 0)).join("/")}`;
+}
+function renderTpls() {
+  const has = tpls && Object.keys(tpls).length;
+  $("tplImport").hidden = !!has; $("tplPick").hidden = !has; $("tplReimport").hidden = !has;
+  if (!has) { $("tplOk").disabled = true; return; }
+  const all = Object.values(tpls);
+  const cats = ["Tous", ...new Set(all.map((t) => t.cat))];
+  $("tplCats").replaceChildren(...cats.map((c) => h("button", { type: "button", class: c === tplCat ? "on" : "", onclick: () => { tplCat = c; renderTpls(); } }, c)));
+  const q = $("tplQ").value.toLowerCase();
+  const rows = all.filter((t) => (tplCat === "Tous" || t.cat === tplCat) && (!q || (t.name + " " + t.role + " " + t.cat).toLowerCase().includes(q)));
+  $("tplList").replaceChildren(...(rows.length ? rows.map((t) => h("button", { type: "button", class: "tpl" + (t.id === tplSelId ? " on" : ""),
+    onclick: () => { tplSelId = t.id; $("tplName").value = t.name; renderTpls(); } },
+    h("b", {}, t.name), h("small", {}, `Phys. ${thresholds(t.F + (t.armor || 0)).join("/")}`))) : [h("p", { class: "mute" }, "Aucun modèle ne correspond.")]));
+  const t = tpls[tplSelId];
+  $("tplCfg").hidden = !t; $("tplOk").disabled = !t;
+  if (t) {
+    $("tplSel").textContent = t.name + (t.note ? " · " + t.note : "");
+    $("tplMetaWrap").hidden = !t.meta; $("tplTierWrap").hidden = !t.tiers;
+    if (t.tiers && $("tplTier").options.length !== t.tiers.length) $("tplTier").replaceChildren(...t.tiers.map((x, i) => h("option", { value: i, selected: i === 1 }, x.label)));
+    renderTplPreview();
+  }
+}
+$("tplNpc").onclick = async () => {
+  if (!isGM()) return;
+  $("dTpl").showModal();
+  if (!tpls) { try { tpls = (await be.get("hub/templates"))?.templates || null; } catch { tpls = null; } }
+  renderTpls();
+};
+$("tplCancel").onclick = () => $("dTpl").close();
+$("tplQ").oninput = renderTpls;
+$("tplMeta").onchange = renderTplPreview;
+$("tplTier").onchange = renderTplPreview;
+$("tplReimport").onclick = () => $("tplFile").click();
+$("tplFile").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || typeof j.templates !== "object") throw new Error("format");
+    await be.set("hub/templates", { version: j.version || 1, templates: j.templates });
+    tpls = j.templates; tplSelId = null; renderTpls();
+    toast(Object.keys(tpls).length + " modèles importés");
+  } catch (err) { console.error(err); toast("Fichier de modèles invalide"); }
+};
+$("tplOk").onclick = async () => {
+  const t = tpls?.[tplSelId]; if (!t) return;
+  const s = tplStats(t), id = newId();
+  const metaKey = t.meta ? $("tplMeta").value : null;
+  const tier = t.tiers ? t.tiers[+$("tplTier").value || 0].label : "";
+  await be.set("hub/npcs/" + id, {
+    name: $("tplName").value.trim() || t.name, role: t.role + (tier ? " (" + tier.toLowerCase() + ")" : ""),
+    meta: metaKey ? META_LABEL[metaKey] : "", F: s.F, A: s.A, V: s.V, L: s.L, C: s.C, AN: 0, ESS: 6,
+    armor: s.armor, prot: t.prot || 0, combat: (t.combat || "").split(" ")[0] || "",
+    skills: t.skills || "", atouts: t.atouts || "", weapons: t.weapons || "", gear: t.gear || "",
+    pub: "", gm: "Modèle : " + t.name + (t.combat ? " · combativité " + t.combat.toLowerCase() : ""),
+    secret: true, c: Date.now(),
+  });
+  $("dTpl").close(); openNpc = id; editNpc = false; render(); top0();
+  toast("PNJ créé (secret)");
+};
+function syncTplBtn() { $("tplNpc").hidden = !isGM(); }
+window.addEventListener("hub:gm", syncTplBtn); syncTplBtn();
