@@ -1,4 +1,4 @@
-import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=6";
+import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const room = (location.hash.slice(1).replace(/[^a-zA-Z0-9_-]/g, "") || DEFAULT_ROOM);
@@ -157,7 +157,7 @@ function applyView() {
 function fit() {
   if (!map) return;
   const top = $("banner").style.display === "flex" ? 104 : 60;
-  const W = innerWidth, H = innerHeight - top;
+  const W = innerWidth, H = innerHeight - top - 64;
   view.s = Math.min(W / map.w, H / map.h) * 0.95;
   view.x = (W - map.w * view.s) / 2; view.y = top + (H - map.h * view.s) / 2;
   applyView();
@@ -238,6 +238,7 @@ function applyGM() {
   $("aKindWrap").hidden = !isGM; $("aHidWrap").hidden = !isGM;
   if (!isGM) gmView = null;
   computeView(); renderMap(); if (sel) openSheet(sel);
+  window.dispatchEvent(new Event("hub:gm"));
 }
 $("bGM").onclick = () => {
   if (isGM) { isGM = false; try { localStorage.removeItem("carte-gm"); } catch {} applyGM(); toast("Mode joueur"); return; }
@@ -531,6 +532,8 @@ async function migrateLegacy() {
 (async () => {
   try { be = await makeBackend(); }
   catch (err) { console.error(err); toast("Connexion impossible à la base de données", 8000); return; }
+  window.hub = { be, get isGM() { return isGM; } };
+  window.dispatchEvent(new Event("hub:ready"));
   be.onConn((ok) => $("dot").classList.toggle("ok", ok));
   be.on("scenes", (s) => {
     scenes = s || {};

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soy-Shack de Tante Ruby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: façade naïve et graisseuse ; dessous, un nœud pirate sec et méfiant
+   IDEA: le menu plastifié d'un stuffer shack de Redmond, avec une trappe vers la cave
+   PICTURE: la baraque à soy et son enseigne ; dessous, le fil des annonces lui-même
+   COLOUR and TYPE: moutarde, ketchup, blanc / noir-friteuse, vert chimique, rouge alarme ; Fredoka, Chakra Petch, Plex
+   LAYOUT: menu en colonne ; babillard en fil filtrable, une annonce par carte dépliable */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{overflow-x:clip;font:16px/1.55 Nunito,system-ui,sans-serif}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= FAÇADE ================= -->
+<style>
+#facade{--y:#ffcf33;--r:#d7263d;--k:#2a1a0c;background:var(--y);color:var(--k);min-height:100vh;color-scheme:light}
+.fhead{padding:clamp(20px,4vw,48px) max(5vw,16px) 0;max-width:1100px;margin:auto;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.fhead h1{font:700 clamp(34px,6vw,52px)/1.05 Fredoka,sans-serif;margin:0 0 10px;text-wrap:balance}
+.fhead p{margin:0 0 8px;max-width:46ch}
+.shack svg{width:100%;height:auto;display:block}
+.fmenu{max-width:1100px;margin:auto;padding:32px max(5vw,16px) 40px}
+.fmenu h2{font:700 30px/1.1 Fredoka,sans-serif;margin:0 0 16px}
+.recs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rec{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 var(--k)}
+.rec h3{font:700 21px/1.2 Fredoka,sans-serif;margin:0 0 4px;color:var(--r)}
+.rec small{display:block;margin-bottom:8px;opacity:.75}
+.rec ul{margin:0 0 8px;padding-left:20px}
+.spice{cursor:default;text-decoration:underline dotted;text-underline-offset:3px}
+.ffoot{background:var(--r);color:#fff;padding:28px max(5vw,16px)}
+.ffoot .in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:end}
+.ffoot form{display:flex;gap:8px;flex-wrap:wrap}
+.ffoot label{display:block;font-weight:700;margin-bottom:6px}
+.ffoot input{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--k);width:180px;min-height:44px}
+.ffoot button{font:700 16px Fredoka,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--k);background:var(--y);color:var(--k);cursor:pointer}
+.ffoot input:focus-visible,.ffoot button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#promoMsg{min-height:1.4em;margin:6px 0 0;font-size:14px}
+.glow #promo{animation:pulse 1s 3}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #fff8}}
+@media(max-width:700px){.fhead{grid-template-columns:minmax(0,1fr)}.shack{order:-1;max-width:420px}}
+</style>
+<div id="facade">
+  <header class="fhead">
+    <div>
+      <h1>Le Soy-Shack de Tante Ruby</h1>
+      <p>Galettes, nouilles et beignes 100 % soy, frits dans la même huile depuis 2071. Ouvert 24 h sur 24, sous l’échangeur de la 520, Redmond.</p>
+      <p><strong>Spécial de la semaine :</strong> deux Krill-o-Soy pour le prix d’une et demie.</p>
+    </div>
+    <div class="shack" aria-hidden="true">
+      <svg viewBox="0 0 420 300">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffe07a"/></linearGradient></defs>
+        <ellipse cx="210" cy="284" rx="190" ry="12" fill="#2a1a0c" opacity=".18"/>
+        <rect x="40" y="110" width="340" height="170" rx="10" fill="#fff"/>
+        <rect x="40" y="110" width="340" height="170" rx="10" fill="none" stroke="#2a1a0c" stroke-width="5"/>
+        <path d="M30 110 L60 70 H360 L390 110 Z" fill="#d7263d" stroke="#2a1a0c" stroke-width="5" stroke-linejoin="round"/>
+        <g fill="#fff" opacity=".9"><path d="M80 70 L66 110 H96 L104 70Z"/><path d="M152 70 L146 110 H176 L178 70Z"/><path d="M226 70 L228 110 H258 L252 70Z"/><path d="M300 70 L310 110 H340 L326 70Z"/></g>
+        <rect x="70" y="140" width="190" height="90" rx="6" fill="url(#g1)" stroke="#2a1a0c" stroke-width="4"/>
+        <circle cx="120" cy="190" r="26" fill="#c98a3a" stroke="#2a1a0c" stroke-width="4"/><rect x="92" y="180" width="56" height="8" rx="4" fill="#6bbf59"/>
+        <circle cx="200" cy="188" r="18" fill="#f6a5b8" stroke="#2a1a0c" stroke-width="4"/><circle cx="200" cy="188" r="6" fill="#ffe07a" stroke="#2a1a0c" stroke-width="3"/>
+        <rect x="285" y="150" width="70" height="128" rx="4" fill="#ffcf33" stroke="#2a1a0c" stroke-width="4"/>
+        <circle cx="342" cy="216" r="5" fill="#2a1a0c"/>
+        <rect x="110" y="12" width="200" height="46" rx="23" fill="#2a1a0c"/>
+        <text x="210" y="43" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="24" fill="#ffcf33">SOY-SHACK</text>
+        <rect x="70" y="244" width="190" height="24" rx="4" fill="#d7263d"/>
+        <text x="165" y="261" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="13" fill="#fff">OUVERT · 24 h</text>
+      </svg>
+    </div>
+  </header>
+  <section class="fmenu">
+    <h2>Nos recettes maison</h2>
+    <div class="recs">
+      <article class="rec"><h3>Galette Krill-o-Soy</h3><small>La préférée des camionneurs</small>
+        <ul><li>1 galette de soy texturé saveur « bœuf »</li><li>2 c. à soupe de mayo au krill</li><li>1 pincée d’<span class="spice" id="spice">épice secrète de Ruby</span></li><li>Laitue hydroponique (selon arrivage)</li></ul>
+        <p>Saisir à feu vif, écraser fort avec la spatule. Servir avant que ça refroidisse : après, ça ne ressemble plus à rien.</p></article>
+      <article class="rec"><h3>Nouilles soy-ramen des Barrens</h3><small>Réconfort en 4 minutes</small>
+        <ul><li>1 brique de nouilles lyophilisées</li><li>Bouillon « poulet » en poudre</li><li>Un œuf (ou son équivalent en sachet)</li></ul>
+        <p>Eau bouillante, couvercle, patience. Le piment est en libre-service, mais avec modération : on a des clients avec des yeux cybernétiques sensibles.</p></article>
+      <article class="rec"><h3>Beigne au faux-sirop d’érable</h3><small>Le goût du Canada, sans le Canada</small>
+        <ul><li>Pâte à beigne soy, prête à frire</li><li>Glaçage « érable » no 4</li><li>Paillettes de sucre colorées</li></ul>
+        <p>Frire 90 secondes de chaque côté. Glacer encore chaud. Le no 4 est meilleur que le vrai, demandez à n’importe qui.</p></article>
+    </div>
+  </section>
+  <footer class="ffoot">
+    <div class="in">
+      <div><strong>Soy-Shack de Tante Ruby</strong><br>Sous l’échangeur 520, Redmond · Paiement en nuyens ou en sourires<br><small>Aucun lien avec quoi que ce soit.</small></div>
+      <form id="promoForm" autocomplete="off">
+        <div><label for="promo">Code promo</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="promo" type="text" spellcheck="false"><button type="submit">Appliquer</button></div>
+          <p id="promoMsg" role="status"></p></div>
+      </form>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= BABILLARD ================= -->
+<style>
+#board{--bg:#0d0f0e;--pan:#151917;--line:#26302b;--ink:#dbe3de;--dim:#8d9b93;--acc:#c6ff3d;--hot:#ff4d5e;color-scheme:dark;background:var(--bg);color:var(--ink);min-height:100vh;font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+#board ::selection{background:var(--acc);color:#000}
+.bbar{position:sticky;top:0;z-index:5;background:#0d0f0ef2;border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between}
+.bbar .st{font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.bbar .st b{color:var(--acc);font-weight:600}
+#panic{font:600 14px "IBM Plex Mono",monospace;min-height:44px;padding:0 14px;background:transparent;color:var(--hot);border:1px solid var(--hot);border-radius:6px;cursor:pointer}
+#panic:hover,#panic:focus-visible{background:var(--hot);color:#000;outline:none}
+.bwrap{max-width:980px;margin:auto;padding:28px max(5vw,16px) 60px}
+.bhead h1{font:700 clamp(32px,6vw,50px)/1.05 "Chakra Petch",sans-serif;margin:0 0 8px;letter-spacing:.01em}
+.bhead h1 span{color:var(--acc)}
+.bhead p{margin:0 0 18px;color:var(--dim);max-width:62ch}
+.pin{border:1px dashed var(--acc);border-radius:10px;padding:14px 16px;margin-bottom:22px;font-size:15px}
+.pin strong{color:var(--acc)}
+.pin ul{margin:6px 0 0;padding-left:20px}
+</style>
+<div id="board" class="hide">
+  <div class="bbar">
+    <div class="st">nœud fantôme · relais <b id="relay">7</b> · <span id="clock"></span> · traces effacées</div>
+    <button id="panic" title="Retour à la façade (touche Échap)">Échap · Fermer</button>
+  </div>
+  <div class="bwrap">
+    <header class="bhead">
+      <h1>Le fond de la <span>friteuse</span></h1>
+      <p>Babillard d’offres pour indépendants. Ce nœud change d’adresse toutes les 72 heures. Si vous lisez ceci, quelqu’un vous fait confiance : ne le décevez pas.</p>
+    </header>
+    <div class="pin"><strong>Règles de la cave (épinglé par Tante R.)</strong>
+      <ul><li>Pas de vrais noms. Pas de photos. Pas de « je connais un gars » sans le gars.</li><li>Les paies sont indicatives. On négocie avec le Johnson, pas ici.</li><li>Fil marqué <b style="color:var(--hot)">SEA·CHAUD</b> : ça bouge en ville en ce moment. Lisez les commentaires avant de vous engager.</li><li>Échap = retour aux beignes. Utilisez-le.</li></ul>
+    </div>
+<style>
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filt button{font:600 14px "IBM Plex Mono",monospace;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc)}
+.filt button:focus-visible,#q:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.srch{display:flex;gap:10px;align-items:center;margin:14px 0 20px;flex-wrap:wrap}
+#q{flex:1 1 240px;font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+#count{font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.lbl{font:13px "IBM Plex Mono",monospace;color:var(--dim);margin:0 0 6px}
+</style>
+    <p class="lbl">Secteur</p>
+    <div class="filt" id="fz"></div>
+    <p class="lbl">Type de boulot</p>
+    <div class="filt" id="fc"></div>
+    <div class="srch"><input id="q" type="search" placeholder="Chercher (lieu, pseudo, mot-clé)…" aria-label="Chercher"><span id="count"></span></div>
+<style>
+.post{background:var(--pan);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.post.chaud{border-color:#5a2a30;box-shadow:inset 3px 0 0 var(--hot)}
+.post summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:6px}
+.post summary::-webkit-details-marker{display:none}
+.post summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.tag{color:var(--acc)}
+.tag.h{color:var(--hot);font-weight:600}
+.post h2{font:700 22px/1.2 "Chakra Petch",sans-serif;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.facts b{color:var(--dim);font-weight:400}
+.heat{display:inline-flex;gap:3px;vertical-align:middle}
+.heat i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.heat i.on{background:var(--hot)}
+.body{padding:0 18px 16px}
+.ad{font-size:17px;border-left:2px solid var(--acc);padding:4px 0 4px 14px;margin:0 0 16px;font-style:italic}
+.cm{border-top:1px solid var(--line);padding:10px 0 8px}
+.cm p{margin:0 0 4px}
+.cm .who{font:600 13px "IBM Plex Mono",monospace;color:var(--acc)}
+.more{font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.post[open] .more{display:none}
+.empty{color:var(--dim);padding:30px 0;text-align:center}
+.scr{color:var(--acc)}
+</style>
+    <div id="list"></div>
+<style>
+.rep{margin-top:14px;font:600 15px "IBM Plex Mono",monospace;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.rep:hover,.rep:focus-visible{background:var(--acc);color:#000;outline:none}
+#dlg{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-items:center;padding:16px}
+#dlg .box{background:var(--pan);border:1px solid var(--acc);border-radius:12px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+#dlg h3{font:700 20px/1.2 "Chakra Petch",sans-serif;margin:0 0 4px}
+#dlg .sub{font:13px "IBM Plex Mono",monospace;color:var(--dim);margin:0 0 14px}
+#dlg label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+#dlg input,#dlg textarea{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#dlg textarea{min-height:80px;resize:vertical}
+#dlg input:focus-visible,#dlg textarea:focus-visible,#dlg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row button{font:600 15px "IBM Plex Mono",monospace;min-height:44px;padding:0 16px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.row .go{background:var(--acc);color:#000;border-color:var(--acc)}
+.prog{font:14px "IBM Plex Mono",monospace;color:var(--acc);white-space:pre-line;min-height:5em}
+.ans{border-left:2px solid var(--acc);padding-left:14px;margin:8px 0}
+.ans p{margin:0 0 10px}
+.ans b{color:var(--dim);font-weight:400}
+.tok{display:inline-block;font:600 22px "IBM Plex Mono",monospace;color:#000;background:var(--acc);padding:4px 12px;border-radius:6px;letter-spacing:.08em}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+    <div id="dlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <div class="box">
+        <h3 id="dlgT"></h3>
+        <p class="sub" id="dlgS"></p>
+        <form id="f1">
+          <label for="alias">Nom de l’équipe (ou alias)</label><input id="alias" required autocomplete="off">
+          <label for="msg">Message au Johnson (facultatif)</label><textarea id="msg"></textarea>
+          <div class="row"><button class="go" type="submit">Transmettre (chiffré)</button><button type="button" class="x">Annuler</button></div>
+        </form>
+        <div id="out" class="hide"></div>
+      </div>
+    </div>
+    <p class="lbl" style="margin-top:30px">Fin du fil. Rien d’autre à voir. Allez manger un beigne.</p>
+  </div>
+</div>
+
+<script>
+{
+const P=[
+/* ---------- SEATTLE : liens campagne ---------- */
+{z:"sea",c:"Achat / vente",hot:1,t:"ACHÈTE : source d’énergie compacte, haute densité",lieu:"Seattle, rencontre en terrain neutre",paie:"Très au-dessus du prix du marché",heat:4,by:"Coldwater",age:"il y a 6 h",
+ad:"Acheteur sérieux cherche une cellule d’énergie compacte récemment « libérée » dans la métroplexe. Pas de questions sur la provenance. Remise en main propre, lieu à votre choix. Paiement en certifiés, la moitié à la vue de l’objet.",
+cm:[["Kilowatt","Une offre de rachat qui sort douze heures après un vol, c’est soit un collectionneur très bien informé, soit le propriétaire qui veut récupérer son bien sans passer par la police."],["Tacoma_Rust","Conseil gratuit : passez votre marchandise au scanner avant de la vendre. Un fixer des docks a perdu une équipe le mois dernier. Le colis « chantait », et quelqu’un écoutait."],["Coldwater","Mon offre est valable 48 h. Ensuite, je trouverai l’objet autrement."],["Nyx-Ø","« Autrement ». Charmant."]]},
+{z:"sea",c:"Divers",hot:1,t:"AVIS : la même cible, plusieurs équipes",lieu:"Seattle (Redmond, Tacoma, port)",paie:"Gratuit. Pour une fois.",heat:5,by:"Lanterne",age:"il y a 9 h",
+ad:"Je le poste parce que personne d’autre ne le fera. Une corpo en pleine croissance a engagé au moins trois équipes pour récupérer le même objet, y compris auprès de ceux qui l’ont déjà volé. Si vous l’avez, vous êtes la cible. Si on vous offre ce contrat, vous êtes peut-être aussi la cible.",
+cm:[["Redmond_Rat","La villa du chef des Halloweeners a été retournée cette nuit. Rien de volé, tout cassé. Quelqu’un cherchait quelque chose."],["Patchwork","Trois équipes pour un seul objet, ce n’est pas un vol, c’est un concours d’entrée. Quelqu’un prend des notes."],["Lanterne","C’est exactement ce que je pense. Ils regardent qui gagne, et comment."],["Ghost_of_Renton","Une corpo qui veut passer à AAA ne gaspille pas de l’argent par hasard. Tout ce qu’elle « perd », elle l’a prévu."]]},
+{z:"sea",c:"Mercenariat",hot:1,t:"PRIME : l’équipe de la rampe d’autoroute",lieu:"Redmond Barrens",paie:"Correcte, et le respect des Halloweeners",heat:4,by:"Jack-O",age:"il y a 14 h",
+ad:"Les Halloweeners payent pour des noms. Une équipe a fait sauter une rampe de l’autoroute et a tiré sur nos gars, puis a disparu dans un pick-up. On sait qu’ils ont dormi dans le coin. On veut l’atelier, le véhicule, les visages.",
+cm:[["Jack-O","Et le connard qui nous a collé l’histoire de l’enlèvement sur le dos, on le veut aussi. Gratuitement, s’il le faut."],["Bleach","Il circule une vidéo de drone de la rampe qui saute. Image stabilisée, vision nocturne, qualité corpo. Les gangs n’ont pas de drones comme ça, et la police n’en avait pas sur place."],["Kilowatt","Donc quelqu’un filmait avant même que ça explose. Intéressant."],["Sonnyside","Les garages des Barrens ne donnent pas leurs clients. Bonne chance, les citrouilles."]]},
+{z:"sea",c:"Données",hot:1,t:"Les Nova Rich cherchent un nom",lieu:"Bellevue",paie:"Généreuse (ils ont de l’argent de papa)",heat:3,by:"Velours",age:"il y a 1 j",
+ad:"Un faux signalement à la police a accusé un gang de Redmond d’avoir enlevé la fille de notre chef. Elle était au spa. Notre chef a eu l’air ridicule devant tout Bellevue. Nous payons pour savoir qui a écrit ce signalement.",
+cm:[["Velours","Nous avons déjà engagé un decker pour remonter la piste. Nous en voulons un deuxième, plus rapide."],["Nyx-Ø","Petit rappel : les Nova Rich et les Halloweeners veulent maintenant la même personne. C’est une première."]]},
+{z:"sea",c:"Mercenariat",hot:1,t:"Firme en croissance cherche talents indépendants",lieu:"Seattle et environs",paie:"Contrat à long terme possible",heat:3,by:"Recrutement_RH-07",age:"il y a 2 j",
+ad:"Entreprise ambitieuse en forte expansion recherche des équipes indépendantes pour des missions d’évaluation rémunérées. Les candidats qui se sont distingués récemment dans la métroplexe seront contactés en priorité. Discrétion, efficacité et loyauté seront récompensées.",
+cm:[["Patchwork","« Contactés en priorité ». Ils savent déjà qui vous êtes, c’est ce que ça veut dire."],["Old_Moss","Mon neveu a passé leur « entrevue ». Il est revenu avec un salaire, une assurance et un regard que je ne lui connaissais pas."],["Ghost_of_Renton","Travailler pour eux, c’est un contrat. Travailler en dessous d’eux, c’est une occasion. Je dis ça comme ça."]]},
+/* ---------- SEATTLE & environs ---------- */
+{z:"sea",c:"Courrier / transport",t:"Escorte de convoi médical",lieu:"Redmond Barrens",paie:"Modeste, mais une doc de rue vous devra une faveur",heat:2,by:"Doc_Ventura",age:"il y a 3 j",
+ad:"Je déplace une cargaison de médicaments (expirés, mais efficaces) d’un entrepôt de Touristville à ma clinique. Deux véhicules, une nuit, quatre carrefours où les gangs se servent d’habitude. J’ai besoin de gens calmes et bien armés.",
+cm:[["Redmond_Rat","Ventura a recousu la moitié des runners de la ville. Ça vaut plus que des nuyens."],["Bleach","Les Halloweeners sont nerveux ces jours-ci. Évitez leur territoire, ou passez vite."]]},
+{z:"sea",c:"Récupération",t:"Rapatriement d’un masque cérémoniel",lieu:"Bellevue → Conseil Salish-Shidhe",paie:"Correcte, en partie en troc et en faveurs",heat:3,by:"Cèdre_Rouge",age:"il y a 4 j",
+ad:"Un masque de notre nation a été volé lors d’une cérémonie et revendu à un collectionneur de Bellevue. Nous voulons le récupérer et le ramener sur nos terres, sans blesser personne qui ne le mérite pas. Une personne de notre conseil accompagnera l’équipe.",
+cm:[["Old_Moss","Le collectionneur a sa propre sécurité, dont un mage. Et le masque n’aime peut-être pas être déplacé par des inconnus."],["Trapline","Passer la frontière salish avec un objet sacré sans papiers, c’est simple si vous êtes accompagnés. Sans ça, les rangers vous trouveront avant les esprits."],["Cèdre_Rouge","Ceux qui nous aident ne sont pas oubliés. Les portes de nos terres leur seront ouvertes."]]},
+{z:"sea",c:"Courrier / transport",t:"Traversée de nuit sur le Sound",lieu:"Port de Seattle → péninsule Olympique",paie:"Bonne, à la livraison",heat:3,by:"Haddock",age:"il y a 5 j",
+ad:"Cargaison scellée à transporter par bateau du port jusqu’à une crique en territoire Salish-Shidhe. Le bateau est fourni, pas le pilote. On ne regarde pas dans la caisse.",
+cm:[["Tacoma_Rust","Les patrouilles maritimes ont doublé depuis une semaine. Il se passe quelque chose au port, et pas seulement chez vous."],["Trapline","Côté salish, la crique est surveillée par un clan qui n’aime pas les surprises. Prévenez-les, ou payez le péage."],["Haddock","Le péage est compris dans la paie. Je ne suis pas un monstre."]]},
+{z:"sea",c:"Données",t:"Preuves d’essais clandestins",lieu:"Puyallup Barrens",paie:"Faible, mais pour la bonne cause",heat:3,by:"Ombre_Claire",age:"il y a 6 j",
+ad:"Une petite clinique de Puyallup offre des implants gratuits aux squatteurs. Ceux qui les reçoivent disparaissent ou reviennent changés. Je veux des données : dossiers, vidéos, noms des commanditaires. Je publierai tout.",
+cm:[["Grid_Ghoul","L’hôte de la clinique est minuscule mais relié à un serveur beaucoup plus gros. Trop gros pour une clinique de quartier."],["Bleach","Quand une clinique gratuite a des gardes mieux équipés que la police, ce n’est pas une clinique."]]},
+/* ---------- INTERNATIONAL ---------- */
+{z:"monde",c:"Protection",t:"Ange gardien pour banquière en goguette",lieu:"Londres",paie:"Élevée, payée par un tiers",heat:4,by:"(anonyme)",age:"il y a 1 sem.",
+ad:"Une haute cadre de la finance de Francfort sera à Londres dans deux semaines. Quelqu’un a mis un contrat sur sa tête. Nous cherchons une équipe pour la garder en vie à son insu, si possible.",
+cm:[["FrankfurterWurst","Lina Dietrich, de Hildebrandt-Kleinfort-Bernal. Elle vit à Francfort et ne passe à Londres que quelques jours."],["WyrmHub","Elle défend à fond l’accord avec Cap-Atos. Celedyr n’a pas digéré que HKB écarte Transys Neuronet. Je parierais sur lui."],["LessHiddenBlades","On dit que Chimera, l’agence d’assassins, a pris le contrat. Et qu’ils ont peut-être une taupe dans sa sécurité."],["FroggiesWatcher","Je vois plutôt Cap-Atos derrière. Son voyage sert à évaluer l’accord : sans elle, le projet s’effondre."],["HKBPeopleMagazine","Bonne chance pour la cacher : près de deux mètres, musclée, cheveux blonds courts, nanotatouages partout. Et elle sème ses gardes pour aller en boîte."],["Korléo","Sa première nuit, elle ira acheter du Long Haul dans un quartier louche. La Triade Silent Reeds prépare un « colis VIP » pour quelqu’un comme elle."]]},
+{z:"monde",c:"Protection",t:"Sécurité de périmètre, discrétion absolue",lieu:"Chiba",paie:"Anormalement haute",heat:4,by:"(anonyme)",age:"il y a 1 sem.",
+ad:"Recherche personnes disciplinées pour sécuriser un atout mobile et magiquement actif dans la région de Chiba. Transport non fourni. Discrétion obligatoire.",
+cm:[["Shadowman","Une paie pareille, c’est que l’environnement est mortel, non ?"],["Mihoshi Oni","L’atout va traverser un territoire yakuza pour des recherches sur le mana. C’est hors registres : le genre de boulot où trop de questions vous tuent."],["Winterhawk","C’est une géomancienne corpo, probablement de Wuxing vu l’accent. Logée dans une suite de PacRim Bank à Funabashi. Projet secret, d’où l’absence de leur propre sécurité."]]},
+{z:"monde",c:"Protection",t:"Sous menace de raclée",lieu:"Londres (Kennington)",paie:"Correcte, en scrip corpo",heat:2,by:"(anonyme)",age:"il y a 1 sem.",
+ad:"Client menacé, besoin de protection immédiate. Sécurité discrète mais compétente, quarts de douze heures. Paiement en scrip corporatif.",
+cm:[["Anne of Black Gables","Attendez… on voit l’autre côté de l’annonce de Londres ?"],["Two-Bob","On dirait. Il donne son vrai nom sans hésiter : Harrison Lee. Il paie en scrip Renraku, mais je pense que c’est le gestionnaire de comptes de chez HKB."],["NullJack","Célibataire, très discret. Il ne sort qu’à un endroit : Sherlock & Prince, à Kennington."],["Crown Jewel","Deux collègues qui règlent leurs comptes en public. Prendre un client, c’est choisir un camp."],["Crippen","Sherlock & Prince ? Les Vory m’ont payé pour casser leur salle de poker clandestine, un soir. Un message aux propriétaires."],["Knuckler","Ce n’est plus le territoire des Vory, cela dit."]]},
+{z:"monde",c:"Récupération",t:"Le jour des poubelles",lieu:"Orbite basse → zone de rentrée",paie:"Presque de quoi prendre sa retraite",heat:5,by:"(anonyme)",age:"il y a 2 sem.",
+ad:"Récupérer un conteneur à déchets éjecté d’une plateforme à très haute altitude. Date, heure et identifiant de balise furtive fournis pendant la préparation orbitale.",
+cm:[["FuddyDuddy","Je savais qu’après la fuite des fichiers Explosive Decompression on verrait ce genre de truc. Mais un sac poubelle ?"],["Rigger X","À ce prix, ce qu’il y a dedans vaut une fortune. La fenêtre de récupération sera surveillée de près."],["Orbital DK","Geraldo Solis a quitté Zero-Zone, personne ne sait quand ni comment. Et un bonus vient d’apparaître sur cette annonce. C’est plus gros qu’on le pense."],["Traveler Jones","Il doit avoir presque cent ans, ce type."],["Heimdall-R","Il est en reconstruction très privée depuis les années 70. Peut-être une thérapie de rajeunissement."]]},
+{z:"monde",c:"Données",t:"Nettoyer le marécage",lieu:"DeeCee",paie:"Correcte",heat:3,by:"(anonyme)",age:"il y a 2 sem.",
+ad:"DeeCee devrait être un phare et n’est qu’un trou noir. Trop d’élus sont achetés par les lobbies. Nous cherchons une équipe pour trouver les liens et déterrer la saleté : enquêtes matricielles, talents sociaux, accès aux lieux difficiles.",
+cm:[["Kernel Panic","Ils veulent qu’on escalade le dôme ?"],["Snidewinder","Toujours aussi littéral. Ils veulent qu’on entre dans des bureaux."],["LIberation","La vraie cible, c’est le Parti technocrate. Les républicains ont peur qu’Orion leur vole leurs électeurs. Je parie sur Delaney « Grandma » Thompkins, la directrice de campagne."],["Damocles","Pas de preuves, mais tout le monde sait que les corpos étaient derrière les pannes de courant."],["Giganutz","Revenons au sujet : c’est commandité par une corpo. On ne déterre pas de la saleté, on la fabrique. Et pas sur une cible : sur tous."]]},
+{z:"monde",c:"Données",t:"Spécialistes Infotech demandés !",lieu:"Triangle des Bermudes",paie:"Plusieurs modes de paiement",heat:3,by:"Mr. J0hns0n",age:"il y a 3 sem.",
+ad:"Occasion spéciale. L’équipe doit compter au moins deux spécialistes de la Matrice ; le reste, à vous de voir. Un hôte est devenu dangereux pour les résidents locaux et doit être nettoyé. Transport et per diem couverts.",
+cm:[["Kernel Panic","C’est une faute de frappe, le nom ?"],["Rizzler","Non. On voit cette orthographe chez les Johnson qui sont des IA à visage découvert. Je ne sais pas laquelle."],["Moneybags","Un groupe qui se cache de GOD dans un hôte et qui pirate les habitants ? Et des paiements « alternatifs », comme des armes ou de la drogue ? Pas assez d’infos pour moi."],["Sextant","J’ai contacté le J0hns0n, réponse immédiate. On travaille depuis un bateau loué, bien équipé. Deux deckers ou technomanciens minimum, et du muscle au cas où le bateau serait attaqué."],["Raspberry","Le coin est infesté de pirates. Si une grosse compagnie maritime y passe, on tire d’abord. Et prévoyez du matériel contre le bruit."]]}
+];
+/* Réponses des Johnson, même ordre que P : [qui répond, message, rendez-vous, préfixe du jeton] */
+const R=[
+["Coldwater","Vous avez donc l’objet. Bien. Ne l’ouvrez pas, ne le scannez pas, ne le déplacez plus.","Stationnement souterrain de Pike Place, niveau 3, demain à 23 h. Venez à deux, pas plus.","PWR"],
+["Lanterne","Je ne prends pas de contrats. Mais si vous lisez ceci en ayant l’objet sur vous, changez de cachette ce soir.","Aucun rendez-vous. Lanterne ne rencontre personne.","LNT"],
+["Jack-O","Vous avez des noms ? On écoute. Si c’est un piège, on vous trouvera aussi.","Arrière-salle du Dead Pumpkin, Redmond Barrens. Demandez Jack-O, venez seuls.","JKO"],
+["Velours","Le chef paie bien pour un nom, mieux pour une preuve. Habillez-vous correctement.","Salon VIP du club Aurora, Bellevue, vendredi minuit. Mot de passe : « spa ».","NVR"],
+["Recrutement_RH-07","Merci de votre intérêt. Votre candidature était attendue.","Tour de verre, Bellevue, 34e étage, bureau 3407. Lundi 9 h. Une voiture viendra vous chercher si nécessaire.","HR7"],
+["Doc_Ventura","Merci, les enfants. Apportez de quoi tirer et de quoi panser.","Clinique de Ventura, Touristville, au-dessus de la laverie. Après-demain, au coucher du soleil.","VNT"],
+["Cèdre_Rouge","Votre message a été entendu. Une aînée viendra vous voir pour s’assurer de vos intentions.","Halte routière de la route 2, près de la frontière salish. Demain à l’aube. Un pick-up vert vous attendra.","CDR"],
+["Haddock","Le bateau est prêt. Le pilote, c’est vous. La caisse, ce n’est pas vous.","Quai 91, port de Seattle, entrepôt C. Demain, 2 h du matin.","HDK"],
+["Ombre_Claire","Enfin quelqu’un. Je vous donne tout ce que j’ai, et ce n’est pas grand-chose.","Soupe populaire de Puyallup, rue 7. Demandez « la journaliste ».","OMB"],
+["Mr. Johnson (Londres)","Les billets sont réservés. Vous saurez qui protéger dans l’avion, pas avant.","Salon privé, aéroport de Seattle-Tacoma, vol de nuit pour Heathrow. Dans trois jours.","LDN"],
+["Mr. Johnson (Chiba)","Discrétion. Aucun nom au téléphone. Transport à vos frais.","Un café capsule de Chiba, communiqué à votre arrivée au Japon.","CHB"],
+["Harrison Lee","Merci. Je suis à bout. Ils m’ont attendu devant chez moi deux soirs de suite.","Sherlock & Prince, Kennington, Londres. Il vous paie un verre et le billet d’avion.","HLE"],
+["Mr. Johnson (orbital)","Préparation orbitale requise. Bilan médical à prévoir. Pas de claustrophobes.","Spatioport, terminal privé. Le lieu exact sera transmis 24 h avant.","ORB"],
+["Mr. Johnson (DeeCee)","Vous avez le profil. Nous parlerons de démocratie, et d’argent.","Un diner ouvert la nuit, quartier de Capitol Hill, DeeCee. Billets fournis.","DCX"],
+["Mr. J0hns0n","Réponse reçue en 0,003 seconde. Deux spécialistes de la Matrice minimum. Je vérifierai.","Embarquement à Miami. Un bateau nommé le Kernel vous attendra.","J0N"]
+];
+const Z=[["tout","Tout"],["sea","Seattle et environs"],["monde","International"],["chaud","SEA·CHAUD"]];
+const C=["Tout",...new Set(P.map(p=>p.c))];
+let fz="tout",fc="Tout",q="";
+let sent={};try{sent=JSON.parse(localStorage.getItem("friteuse-sent")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("friteuse-sent",JSON.stringify(sent))}catch(e){}};
+const $=s=>document.querySelector(s);
+const heat=n=>`<span class="heat" aria-label="Chaleur ${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+function chips(){
+  $("#fz").innerHTML=Z.map(([k,l])=>`<button data-z="${k}" aria-pressed="${k===fz}">${l}</button>`).join("");
+  $("#fc").innerHTML=C.map(c=>`<button data-c="${c}" aria-pressed="${c===fc}">${c}</button>`).join("");
+}
+function render(){
+  const s=q.toLowerCase();
+  const L=P.filter(p=>(fz==="tout"||(fz==="chaud"?p.hot:p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
+  $("#count").textContent=L.length+" annonce"+(L.length>1?"s":"");
+  $("#list").innerHTML=L.length?L.map(p=>`<details class="post${p.hot?" chaud":""}"><summary>
+    <div class="meta"><span class="tag${p.hot?" h":""}">${p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
+    <h2 class="ttl">${p.t}</h2>
+    <div class="facts"><span><b>Lieu :</b> ${p.lieu}</span><span><b>Paie :</b> ${p.paie}</span><span><b>Chaleur :</b> ${heat(p.heat)}</span></div>
+    <span class="more">${p.cm.length} réponses · toucher pour ouvrir</span></summary>
+    <div class="body"><p class="ad">${p.ad}</p>${p.cm.map(([w,x])=>`<div class="cm"><p class="who">&gt; ${w}</p><p>${x}</p></div>`).join("")}
+    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+}
+function scramble(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const G="!<>-_\\/[]{}=+*^?#01";
+  document.querySelectorAll("#board .ttl, #board .bhead h1").forEach(el=>{
+    const html=el.innerHTML,txt=el.textContent;let f=0;
+    const id=setInterval(()=>{f++;const n=Math.floor(txt.length*f/14);
+      el.textContent=txt.slice(0,n)+txt.slice(n).replace(/\S/g,()=>G[Math.random()*G.length|0]);
+      if(f>=14){clearInterval(id);el.innerHTML=html}},45);
+  });
+}
+function openBoard(){
+  $("#facade").classList.add("hide");$("#board").classList.remove("hide");
+  $("#relay").textContent=3+(Math.random()*19|0);
+  document.title="…";chips();render();scramble();window.scrollTo(0,0);
+}
+function closeBoard(){
+  $("#board").classList.add("hide");$("#facade").classList.remove("hide");
+  $("#promo").value="";$("#promoMsg").textContent="";document.title="Soy-Shack de Tante Ruby";
+  document.querySelectorAll("#board details[open]").forEach(d=>d.open=false);window.scrollTo(0,0);
+}
+$("#promoForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#promo").value.trim().toUpperCase();
+  if(v==="OMBRE"||v==="FRITEUSE"){openBoard()}
+  else $("#promoMsg").textContent=v?"Code expiré, désolé ! Revenez mardi.":"Entrez un code, mon chou.";
+});
+let clicks=0,ct;
+$("#spice").addEventListener("click",()=>{clicks++;clearTimeout(ct);ct=setTimeout(()=>clicks=0,900);
+  if(clicks>=3){clicks=0;const f=$(".ffoot");f.classList.remove("glow");void f.offsetWidth;f.classList.add("glow");$("#promo").focus();$("#promoMsg").textContent="La recette secrète, c’est pour les habitués.";}});
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cur=-1,timer;
+function answer(i){
+  const r=R[i],s=sent[i];
+  $("#out").innerHTML=`<div class="ans"><p><b>De :</b> ${r[0]}<br><b>À :</b> ${esc(s.a)}</p><p>${r[1]}</p><p><b>Rendez-vous :</b> ${r[2]}</p></div>
+  <p class="note">Jeton de contact à présenter au rendez-vous :</p><p><span class="tok">${s.t}</span></p>
+  <p class="note">Montrez ce jeton à votre MJ. Ce message s’effacera de lui-même… un jour.</p>
+  <div class="row"><button type="button" class="x go">Fermer</button></div>`;
+  $("#out").classList.remove("hide");$("#f1").classList.add("hide");
+}
+function openDlg(i){
+  cur=i;$("#dlgT").textContent=P[i].t;$("#dlgS").textContent="Canal chiffré vers : "+P[i].by;
+  $("#dlg").classList.remove("hide");
+  if(sent[i]){answer(i);return}
+  $("#f1").classList.remove("hide");$("#out").classList.add("hide");$("#f1").reset();$("#alias").focus();
+}
+function closeDlg(){clearTimeout(timer);$("#dlg").classList.add("hide");cur=-1;render()}
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".rep");if(b)openDlg(+b.dataset.i)});
+$("#dlg").addEventListener("click",e=>{if(e.target.closest(".x")||e.target.id==="dlg")closeDlg()});
+$("#f1").addEventListener("submit",e=>{
+  e.preventDefault();const i=cur,a=$("#alias").value.trim()||"Sans nom";
+  const t=R[i][3]+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  $("#f1").classList.add("hide");const o=$("#out");o.classList.remove("hide");
+  const steps=["> Chiffrement du message…","> Rebond relais 3/5…","> Rebond relais 5/5…","> Accusé de réception."];let k=0;
+  o.innerHTML='<p class="prog"></p>';
+  const go=()=>{if(cur!==i)return;o.firstChild.textContent=steps.slice(0,k+1).join("\n");k++;
+    if(k<steps.length)timer=setTimeout(go,450);else timer=setTimeout(()=>{sent[i]={a,t,m:$("#msg").value.trim()};save();answer(i)},600)};
+  go();
+});
+$("#panic").addEventListener("click",()=>{closeDlg();closeBoard()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#dlg").classList.contains("hide"))closeDlg();else if(!$("#board").classList.contains("hide"))closeBoard()});
+$("#fz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fz=b.dataset.z;chips();render()});
+$("#fc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fc=b.dataset.c;chips();render()});
+$("#q").addEventListener("input",e=>{q=e.target.value;render()});
+const tick=()=>{const d=new Date();$("#clock").textContent=d.toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"})};
+tick();setInterval(tick,30000);
+}
+</script>
+</body>
+</html>
