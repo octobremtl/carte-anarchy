@@ -50,7 +50,7 @@ const top0 = () => { $("p-pnj").scrollTop = 0; };
 const safeImg = (v) => (typeof v === "string" && v.startsWith("data:image/") ? v : "");
 
 /* ---------- Onglets ---------- */
-const TABS = [["carte", "Carte", "🗺"], ["equipe", "Équipe", "🎒"], ["pnj", "PNJ", "👤"], ["histoire", "Histoire", "📜"], ["runs", "Runs", "📡"]];
+const TABS = [["carte", "Carte", "🗺"], ["des", "Dés", "🎲"], ["equipe", "Équipe", "🎒"], ["pnj", "PNJ", "👤"], ["histoire", "Histoire", "📜"], ["runs", "Runs", "📡"]];
 function buildTabs() {
   $("tabs").replaceChildren(...TABS.map(([k, l, i]) => h("button", { type: "button", "data-t": k, onclick: () => go(k) }, h("span", { class: "ti" }, i), h("span", {}, l))));
 }
@@ -72,6 +72,7 @@ function render() {
   if (tab === "equipe") renderEquipe();
   else if (tab === "pnj") renderPnj();
   else if (tab === "histoire") renderHistoire();
+  else if (tab === "des") renderDice();
   if (keep) {
     const el = document.querySelector(`[data-k="${CSS.escape(keep.k)}"]`);
     if (el && el !== a) {
@@ -279,10 +280,129 @@ $("addStory").onclick = async () => {
   editStory = id; render();
 };
 
+
+/* =====================================================================
+   DÉS : lanceur Anarchy 2.0
+   Succès sur 5-6 (avantage 4-6, désavantage 6). Les succès des dés de risque comptent double.
+   Les 1 sur les dés de risque, moins la RR (max 3) : 1 = complication mineure,
+   2 = critique (+1 Anarchy), 3+ = désastre (+2 Anarchy, échec sauf exception).
+   Relancer (1 point d'Anarchy) : même configuration, la complication du premier jet est conservée.
+   ===================================================================== */
+const RISK_TABLE = [[1, 2, 4, 6], [3, 5, 7, 10], [5, 8, 11, 13], [8, 12, 15, null]];
+const LEVELS = ["Faible", "Normal", "Fort", "Extrême"];
+const COMP = ["", "Complication mineure", "Complication critique · +1 Anarchy", "Désastre · +2 Anarchy"];
+const MODE_LABEL = { nrm: "normal", adv: "avantage", dis: "désavantage" };
+const dcfg = { pool: 6, risk: 2, rr: 0, mode: "nrm" };
+let rolls = {}, rollDay = "", unsubRolls = null, lastSeen = 0;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const d6 = (n) => { const a = new Uint32Array(Math.max(0, n)); crypto.getRandomValues(a); return [...a].map((x) => (x % 6) + 1); };
+try { $("dWho").value = localStorage.getItem("des-who") || ""; } catch {}
+
+function syncDiceForm() {
+  dcfg.pool = Math.max(1, Math.min(40, dcfg.pool));
+  dcfg.risk = Math.max(0, Math.min(dcfg.pool, dcfg.risk));
+  dcfg.rr = Math.max(0, Math.min(3, dcfg.rr));
+  $("dPool").textContent = dcfg.pool; $("dRisk").textContent = dcfg.risk; $("dRR").textContent = dcfg.rr;
+  const row = RISK_TABLE[dcfg.rr];
+  $("dLevels").replaceChildren(...LEVELS.map((l, i) => {
+    const n = row[i];
+    const on = n != null && Math.min(n, dcfg.pool) === dcfg.risk;
+    return h("button", { type: "button", class: on ? "on" : "", disabled: n == null,
+      onclick: () => { dcfg.risk = Math.min(n, dcfg.pool); syncDiceForm(); } },
+      l, h("small", {}, n == null ? "—" : (i === 3 ? n + "+" : n) + " dé" + (n > 1 ? "s" : "")));
+  }));
+  for (const b of $("dMode").children) b.classList.toggle("on", b.dataset.m === dcfg.mode);
+  $("dSecWrap").hidden = !isGM(); $("dClear").hidden = !isGM();
+}
+$("dForm").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-s]"); if (b) { dcfg[b.dataset.s] += +b.dataset.d; syncDiceForm(); return; }
+  const m = e.target.closest("[data-m]"); if (m) { dcfg.mode = m.dataset.m; syncDiceForm(); }
+});
+
+function doRoll(c, keepComp) {
+  const t = { adv: 4, nrm: 5, dis: 6 }[c.mode] || 5;
+  const std = d6(c.pool - c.risk), rsk = d6(c.risk);
+  const hs = std.filter((v) => v >= t).length, hr = rsk.filter((v) => v >= t).length;
+  const ones = rsk.filter((v) => v === 1).length;
+  const comp = keepComp != null ? keepComp : Math.min(3, Math.max(0, ones - c.rr));
+  return { std, rsk, hits: hs + 2 * hr, hs, hr, ones, comp };
+}
+async function sendRoll(c, extra = {}) {
+  const r = doRoll(c, extra.keepComp);
+  delete extra.keepComp;
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const day = today();
+  await be.set(`hub/rolls/${day}/${id}`, { ...c, ...r, t: Date.now(), ...extra });
+  return id;
+}
+$("dForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const who = $("dWho").value.trim() || (isGM() ? "MJ" : "Anonyme");
+  try { localStorage.setItem("des-who", $("dWho").value.trim()); } catch {}
+  const thr = $("dThr").value === "" ? null : Math.max(0, Math.min(30, +$("dThr").value));
+  $("dGo").disabled = true;
+  try {
+    await sendRoll({ who, what: $("dWhat").value.trim().slice(0, 50), pool: dcfg.pool, risk: dcfg.risk, rr: dcfg.rr, mode: dcfg.mode, thr },
+      { secret: isGM() && $("dSec").checked });
+    $("p-des").scrollTo({ top: $("dFeed").offsetTop - 80, behavior: "smooth" });
+  } catch (err) { console.error(err); toast("Le jet n'a pas pu être envoyé"); }
+  setTimeout(() => ($("dGo").disabled = false), 400);
+};
+$("dClear").onclick = (e) => confirmTap(e.currentTarget, "Effacer les jets du jour", () => be.del("hub/rolls/" + today()));
+
+function dieEls(list, risk, c, ignoredOnes) {
+  const t = { adv: 4, nrm: 5, dis: 6 }[c.mode] || 5;
+  let ign = ignoredOnes;
+  return (list || []).map((v) => {
+    let cls = "die" + (risk ? " risk" : "");
+    if (v >= t) cls += " hit";
+    if (risk && v === 1) { if (ign > 0) { cls += " ign"; ign--; } else cls += " one"; }
+    return h("span", { class: cls, title: risk ? "Dé de risque" : "Dé normal" }, v);
+  });
+}
+function renderDice() {
+  syncDiceForm();
+  const rows = Object.entries(rolls).filter(([, r]) => r && (isGM() || !r.secret)).sort((a, b) => b[1].t - a[1].t);
+  const rerolled = new Set(rows.map(([, r]) => r.rerollOf).filter(Boolean));
+  $("dFeed").replaceChildren(...(rows.length ? rows.map(([id, r]) => {
+    const thr = r.thr == null ? null : +r.thr;
+    const ok = thr == null ? null : (r.comp >= 3 ? false : r.hits >= thr);
+    const time = new Date(r.t).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+    const ignored = Math.min(r.rr || 0, r.ones || 0);
+    return h("article", { class: "roll" + (r.secret ? " secret" : "") + (r.t > lastSeen && Date.now() - r.t < 4000 ? " new" : "") },
+      h("div", { class: "rh" },
+        h("div", { class: "hits" }, h("div", {}, r.hits, h("small", {}, "succès"))),
+        h("div", { class: "rt" },
+          h("b", {}, (r.who || "?") + (r.what ? " · " + r.what : "")),
+          h("span", {}, `${r.pool} dés dont ${r.risk} de risque · RR ${r.rr} · ${MODE_LABEL[r.mode] || "normal"}${thr != null ? " · seuil " + thr : ""} · ${time}`))),
+      h("div", { class: "dice" }, dieEls(r.std, false, r, 0), dieEls(r.rsk, true, r, ignored)),
+      h("div", { class: "rf" },
+        thr != null ? h("span", { class: "badge " + (ok ? "ok" : "fail") }, ok ? `Réussite · ${r.hits - thr} succès net${r.hits - thr > 1 ? "s" : ""}` : (r.comp >= 3 ? "Échec (désastre)" : `Échec · il manque ${thr - r.hits}`)) : null,
+        r.comp ? h("span", { class: "badge c" + r.comp }, COMP[r.comp]) : null,
+        r.rerollOf ? h("span", { class: "badge", style: "background:#26333a;color:#cfdade" }, "Relance") : null,
+        r.secret ? h("span", { class: "sec" }, "🔒 Caché") : null,
+        !rerolled.has(id) ? h("button", { type: "button", class: "b sm", style: "margin-left:auto",
+          onclick: (e) => confirmTap(e.currentTarget, "Relancer (1 Anarchy)", () =>
+            sendRoll({ who: r.who, what: r.what || "", pool: r.pool, risk: r.risk, rr: r.rr, mode: r.mode, thr: r.thr ?? null },
+              { rerollOf: id, keepComp: r.comp || 0, secret: !!r.secret })) }, "Relancer (1 Anarchy)") : null),
+      h("div", { class: "rd" }, `Normaux : ${r.hs} · Risque : ${r.hr} ×2 = ${r.hr * 2}` + (r.risk ? ` · 1 sur risque : ${r.ones}${ignored ? ` (−${ignored} RR)` : ""}` : "") + (r.rerollOf ? " · complication du premier jet conservée" : "")));
+  }) : [h("p", { class: "mute" }, "Aucun jet aujourd'hui.")]));
+  lastSeen = Date.now();
+}
+function watchRolls() {
+  const d = today(); if (d === rollDay) return;
+  rollDay = d; unsubRolls?.();
+  unsubRolls = be.on("hub/rolls/" + d, (v) => { rolls = v || {}; if (tab === "des") render(); });
+  // Purge des jours précédents
+  be.get("hub/rolls").then((all) => { for (const k of Object.keys(all || {})) if (k < d) be.del("hub/rolls/" + k); }).catch(() => {});
+}
+syncDiceForm();
+
 /* ---------- Démarrage ---------- */
 function start() {
   be = window.hub.be;
   for (const k of Object.keys(data)) be.on("hub/" + k, (v) => { data[k] = v || {}; render(); });
+  watchRolls(); setInterval(watchRolls, 60000);
 }
 buildTabs();
 let first = "carte"; try { first = sessionStorage.getItem("hub-tab") || "carte"; } catch {}

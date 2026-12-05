@@ -111,6 +111,34 @@ textarea.in{resize:vertical;line-height:1.45}
 .stories{display:grid;gap:10px}.st h3{margin:0;font:700 18px 'Chakra Petch';flex:1}.st .sh{display:flex;gap:8px;align-items:center}
 .st.pin{border-color:#6b5a22}.st.secret{border-style:dashed;border-color:#f2b632}
 .st .row{display:flex;gap:14px;flex-wrap:wrap}
+/* ---- Dés ---- */
+.roller{gap:12px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.rgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{display:flex;align-items:center;gap:4px}.step .b{min-width:42px;padding:0}.step output{flex:1;text-align:center;font:700 24px 'Chakra Petch';font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#0b0f11;color:var(--ink);cursor:pointer;font:600 14px Inter;padding:2px 6px;display:grid;place-items:center;line-height:1.15}
+.seg button small{font-weight:400;color:var(--mute);font-size:11px}
+.seg button.on{background:#3a1323;border-color:var(--acc);color:#fff}.seg button.on small{color:#ffb3c6}
+.dh{margin:0;flex:1;font:700 18px 'Chakra Petch'}
+.feed{display:grid;gap:10px}
+.roll{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.roll.new{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.97);border-color:var(--acc)}}
+.roll.secret{border-style:dashed;border-color:#f2b632}
+.rh{display:flex;gap:10px;align-items:center}
+.hits{flex:none;width:64px;height:64px;border-radius:14px;background:#0b0f11;border:2px solid var(--pj);display:grid;place-items:center;font:700 32px 'Chakra Petch';line-height:1}
+.hits small{display:block;font:500 10px Inter;color:var(--mute);margin-top:-6px}
+.rt{flex:1;display:grid;gap:2px}.rt b{font-size:15px}.rt span{font-size:13px;color:var(--mute)}
+.badge{display:inline-block;font:700 12px Inter;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.badge.ok{background:#173a29;color:#7fe0ab}.badge.fail{background:#3a2a17;color:#f2b632}
+.badge.c1{background:#3d3412;color:#ffd55c}.badge.c2{background:#5a1a2a;color:#ffb3c6}.badge.c3{background:#e8366f;color:#fff}
+.dice{display:flex;flex-wrap:wrap;gap:5px}
+.die{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font:700 15px 'Chakra Petch';background:#26333a;color:#cfdade;border:2px solid transparent}
+.die.risk{background:#3a1323;color:#ffc2cf}
+.die.hit{border-color:#7fe0ab;color:#fff}.die.risk.hit{border-color:#ffd55c}
+.die.one{background:#e8366f;color:#fff}.die.ign{background:#3a1323;color:#ffc2cf;text-decoration:line-through;opacity:.6}
+.rd{font-size:12px;color:var(--mute)}
+.rf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:600px){.attrs,.attrs.edit{grid-template-columns:repeat(4,minmax(0,1fr))}.form{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.lbl{display:none}.b{min-width:38px;padding:0 9px}header{gap:5px}}
 </style>
@@ -233,11 +261,39 @@ textarea.in{resize:vertical;line-height:1.45}
   </div>
 </section>
 
+<section class="panel" id="p-des" hidden>
+  <div class="pin-wrap">
+    <form id="dForm" class="card roller" autocomplete="off">
+      <div class="rgrid">
+        <label class="fld"><span>Qui lance</span><input type="text" id="dWho" class="in" maxlength="30" placeholder="Nikki"></label>
+        <label class="fld"><span>Test (facultatif)</span><input type="text" id="dWhat" class="in" maxlength="50" placeholder="Armes à distance + Agilité"></label>
+      </div>
+      <div class="rgrid3">
+        <div class="fld"><span>Réserve</span><div class="step"><button type="button" class="b" data-s="pool" data-d="-1">−</button><output id="dPool">6</output><button type="button" class="b" data-s="pool" data-d="1">+</button></div></div>
+        <div class="fld"><span>Dés de risque</span><div class="step"><button type="button" class="b" data-s="risk" data-d="-1">−</button><output id="dRisk">2</output><button type="button" class="b" data-s="risk" data-d="1">+</button></div></div>
+        <div class="fld"><span>RR</span><div class="step"><button type="button" class="b" data-s="rr" data-d="-1">−</button><output id="dRR">0</output><button type="button" class="b" data-s="rr" data-d="1">+</button></div></div>
+      </div>
+      <div class="fld"><span>Niveau de risque</span><div class="seg" id="dLevels"></div></div>
+      <div class="fld"><span>Conditions</span><div class="seg" id="dMode">
+        <button type="button" data-m="dis">Désavantage <small>6</small></button><button type="button" data-m="nrm" class="on">Normal <small>5-6</small></button><button type="button" data-m="adv">Avantage <small>4-6</small></button>
+      </div></div>
+      <div class="rgrid">
+        <label class="fld"><span>Seuil (facultatif)</span><input type="number" id="dThr" class="in" inputmode="numeric" min="0" max="30" placeholder="—"></label>
+        <label class="chk" id="dSecWrap" hidden><input type="checkbox" id="dSec"> 🔒 Jet caché (MJ)</label>
+      </div>
+      <button type="submit" class="b pri big" id="dGo">🎲 Lancer</button>
+    </form>
+    <div class="toprow" style="margin-top:16px"><h3 class="dh">Jets du jour</h3><button type="button" class="b sm" id="dClear" hidden>Effacer les jets du jour</button></div>
+    <p class="mute small" style="margin-top:-6px">Visibles par toute la table. Les jets des jours précédents s'effacent tout seuls.</p>
+    <div id="dFeed" class="feed"></div>
+  </div>
+</section>
+
 <section class="panel runs" id="p-runs" hidden>
   <iframe id="runsFrame" title="Babillard des runs"></iframe>
 </section>
 
-<script type="module" src="app.js?v=7"></script>
-<script type="module" src="hub.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
+<script type="module" src="hub.js?v=8"></script>
 </body>
 </html>
