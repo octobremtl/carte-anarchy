@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": true,
+        "map": { ".validate": "newData.child('data').isString() && newData.child('data').val().length < 2500000" },
+        "tokens": {
+          "$id": { ".validate": "!newData.exists() || newData.child('x').isNumber() && newData.child('y').isNumber()" }
+        }
+      }
+    }
+  }
+}
