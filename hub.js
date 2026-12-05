@@ -155,7 +155,7 @@ function renderPnj() {
   $("pnjList").replaceChildren(...(rows.length ? rows.map(([id, n]) => {
     const img = safeImg(n.img);
     const pic = h("span", { class: "pic", style: img ? `background-image:url("${img}")` : "" }, img ? "" : (n.name || "?").slice(0, 1).toUpperCase());
-    if (!gm) return h("div", { class: "npc ro" }, pic, h("span", { class: "nm" }, h("b", {}, n.name || "Sans nom"), h("small", {}, n.role || "")));
+    if (!gm) return h("div", { class: "npc ro" }, pic, h("span", { class: "nm" }, h("b", {}, n.name || "Sans nom"), h("small", {}, n.role || "")), woundBadge(n));
     const arm = num(n.armor), F = num(n.F);
     return h("button", { type: "button", class: "npc", onclick: () => { openNpc = id; editNpc = false; render(); $("p-pnj").scrollTop = 0; } },
       pic,
