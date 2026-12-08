@@ -170,6 +170,16 @@ body{overflow-x:clip;font:16px/1.55 Nunito,system-ui,sans-serif}
 .post[open] .more{display:none}
 .empty{color:var(--dim);padding:30px 0;text-align:center}
 .scr{color:var(--acc)}
+/* Guirlande de Noël */
+.xwrap{position:relative;padding:16px;margin-bottom:18px}
+.xwrap .post{margin-bottom:0;border-color:#3d6b45;box-shadow:inset 3px 0 0 #e63946,0 0 30px #ffd16633}
+.xwrap .wire{position:absolute;inset:8px;border:2px solid #24452b;border-radius:16px;pointer-events:none}
+.bulb{position:absolute;width:10px;height:14px;margin:-7px 0 0 -5px;border-radius:50% 50% 45% 45%;background:var(--b);box-shadow:0 0 6px 2px var(--b),0 0 16px 4px var(--b);animation:twinkle 1.4s steps(2,jump-none) infinite;pointer-events:none;z-index:2}
+.bulb::before{content:"";position:absolute;left:2px;top:-3px;width:6px;height:4px;border-radius:2px;background:#5a6b5e}
+.bulb.v{transform:rotate(90deg)}
+@keyframes twinkle{0%{opacity:1;filter:brightness(1.25)}100%{opacity:.25;filter:brightness(.6)}}
+.tag.x{color:#ffd166;font-weight:600}
+.post.xmas h2{color:#fff}
 </style>
     <div id="list"></div>
 <style>
@@ -260,6 +270,10 @@ cm:[["Kernel Panic","Ils veulent qu’on escalade le dôme ?"],["Snidewinder","T
 {z:"monde",c:"Données",t:"Spécialistes Infotech demandés !",lieu:"Triangle des Bermudes",paie:"Plusieurs modes de paiement",heat:3,by:"Mr. J0hns0n",age:"il y a 3 sem.",
 ad:"Occasion spéciale. L’équipe doit compter au moins deux spécialistes de la Matrice ; le reste, à vous de voir. Un hôte est devenu dangereux pour les résidents locaux et doit être nettoyé. Transport et per diem couverts.",
 cm:[["Kernel Panic","C’est une faute de frappe, le nom ?"],["Rizzler","Non. On voit cette orthographe chez les Johnson qui sont des IA à visage découvert. Je ne sais pas laquelle."],["Moneybags","Un groupe qui se cache de GOD dans un hôte et qui pirate les habitants ? Et des paiements « alternatifs », comme des armes ou de la drogue ? Pas assez d’infos pour moi."],["Sextant","J’ai contacté le J0hns0n, réponse immédiate. On travaille depuis un bateau loué, bien équipé. Deux deckers ou technomanciens minimum, et du muscle au cas où le bateau serait attaqué."],["Raspberry","Le coin est infesté de pirates. Si une grosse compagnie maritime y passe, on tire d’abord. Et prévoyez du matériel contre le bruit."]]}
+/* ---------- SPÉCIAL FÊTES ---------- */
+,{z:"sea",c:"Sabotage",xmas:1,t:"Petit boulot des fêtes : faire briller Ballard",lieu:"Ballard, marchés de Noël de la marina",paie:"Une avance, puis un gros bonus de fin d’année",heat:3,by:"Lutin_Bleu",age:"il y a 2 h",
+ad:"Joyeuses fêtes, les ombres. Un petit groupe d’employés très motivés (qui tient à rester anonyme) cherche une équipe créative pour une mission de saison : l’une des deux grandes décorations de la marina de Ballard doit partir en fumée avant Noël. Pas l’autre, la nôtre, celle-là on y tient. Il faut savoir se fondre dans la foule, garder le sourire, et surtout : aucune victime. C’est Noël, quand même.",
+cm:[["Sapin_Noir","« Une grande décoration de Ballard » ? Tout le monde sait de quoi il parle. Le gros bouc en paille du marché Nord. Il crame chaque année, c’est devenu un défi sur P2.0."],["Bleach","Cette année, la gouverneure ne rigole plus. La Lone Star a mis une unité complète par statue : patrouilles, drones, un decker, et même un mage avec ses veilleurs. Barrière mystique, clôtures, statue ignifugée. Bonne chance."],["Kilowatt","Paraît que les flics qui gardent les boucs sont des recrues. Et qu’ils se tirent dans les pattes entre unités. Quelqu’un a dû flairer l’occasion."],["Patchwork","La Holiday Animation Co recrute des pères Noël et des lutins pour les spectacles au pied des statues. Juste comme ça."],["Tacoma_Rust","Chaque unité a un Mobmaster avec canon à eau. Si l’eau gèle, ça ne sert plus à grand-chose. Je dis ça, je dis rien."],["Lutin_Bleu","Discrétion, bonne humeur, zéro blessé. Les grincheux s’abstenir."]]}
 ];
 /* Réponses des Johnson, même ordre que P : [qui répond, message, rendez-vous, préfixe du jeton] */
 const R=[
@@ -278,6 +292,8 @@ const R=[
 ["Mr. Johnson (orbital)","Préparation orbitale requise. Bilan médical à prévoir. Pas de claustrophobes.","Spatioport, terminal privé. Le lieu exact sera transmis 24 h avant.","ORB"],
 ["Mr. Johnson (DeeCee)","Vous avez le profil. Nous parlerons de démocratie, et d’argent.","Un diner ouvert la nuit, quartier de Capitol Hill, DeeCee. Billets fournis.","DCX"],
 ["Mr. J0hns0n","Réponse reçue en 0,003 seconde. Deux spécialistes de la Matrice minimum. Je vérifierai.","Embarquement à Miami. Un bateau nommé le Kernel vous attendra.","J0N"]
+/* Spécial fêtes */
+,["Lutin_Bleu","Super ! Euh… je veux dire : votre candidature est retenue. Venez en civil. Quelques… amis à moi seront dans la salle, ne faites pas attention à eux.","Un bar de Ballard près de la marina, demain à 20 h. Cherchez le gars trop bien coiffé qui sirote un chocolat chaud.","BUC"]
 ];
 const Z=[["tout","Tout"],["sea","Seattle et environs"],["monde","International"],["chaud","SEA·CHAUD"]];
 const C=["Tout",...new Set(P.map(p=>p.c))];
@@ -293,15 +309,33 @@ function chips(){
 function render(){
   const s=q.toLowerCase();
   const L=P.filter(p=>(fz==="tout"||(fz==="chaud"?p.hot:p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
+  L.sort((a,b)=>(b.xmas||0)-(a.xmas||0));
   $("#count").textContent=L.length+" annonce"+(L.length>1?"s":"");
-  $("#list").innerHTML=L.length?L.map(p=>`<details class="post${p.hot?" chaud":""}"><summary>
-    <div class="meta"><span class="tag${p.hot?" h":""}">${p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
+  $("#list").innerHTML=L.length?L.map(p=>`${p.xmas?'<div class="xwrap"><div class="wire"></div>':""}<details class="post${p.hot?" chaud":""}${p.xmas?" xmas":""}"><summary>
+    <div class="meta"><span class="tag${p.hot?" h":""}${p.xmas?" x":""}">${p.xmas?"🎄 SPÉCIAL FÊTES":p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
     <h2 class="ttl">${p.t}</h2>
     <div class="facts"><span><b>Lieu :</b> ${p.lieu}</span><span><b>Paie :</b> ${p.paie}</span><span><b>Chaleur :</b> ${heat(p.heat)}</span></div>
     <span class="more">${p.cm.length} réponses · toucher pour ouvrir</span></summary>
     <div class="body"><p class="ad">${p.ad}</p>${p.cm.map(([w,x])=>`<div class="cm"><p class="who">&gt; ${w}</p><p>${x}</p></div>`).join("")}
-    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>${p.xmas?"</div>":""}`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+  watchLights();
 }
+const BULBS=["#ff3b3b","#ffd166","#3bff6b","#4dc3ff","#ff6bd5"];
+function lights(){
+  document.querySelectorAll(".xwrap").forEach(w=>{
+    w.querySelectorAll(".bulb").forEach(b=>b.remove());
+    const W=w.clientWidth,H=w.clientHeight,m=9,step=26,pts=[];
+    for(let x=m+8;x<=W-m-8;x+=step)pts.push([x,m,0]);
+    for(let y=m+step;y<=H-m-8;y+=step)pts.push([W-m,y,1]);
+    for(let x=W-m-8;x>=m+8;x-=step)pts.push([x,H-m,0]);
+    for(let y=H-m-step;y>=m+8;y-=step)pts.push([m,y,1]);
+    pts.forEach(([x,y,v],i)=>{const b=document.createElement("i");b.className="bulb"+(v?" v":"");
+      b.style.left=x+"px";b.style.top=y+"px";b.style.setProperty("--b",BULBS[i%BULBS.length]);
+      b.style.animationDelay=((i%3)*0.47+(i%2)*0.2).toFixed(2)+"s";b.style.animationDuration=(1.1+(i%4)*0.25)+"s";w.append(b);});
+  });
+}
+const lro=new ResizeObserver(()=>lights());
+function watchLights(){lro.disconnect();document.querySelectorAll(".xwrap").forEach(w=>lro.observe(w));lights();}
 function scramble(){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const G="!<>-_\\/[]{}=+*^?#01";

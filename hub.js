@@ -60,7 +60,7 @@ function go(k) {
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.t === k);
   for (const [t] of TABS) if (t !== "carte") $("p-" + t).hidden = t !== k;
   $("tabTitle").textContent = TABS.find(([t]) => t === k)[1];
-  if (k === "runs" && !$("runsFrame").src) $("runsFrame").src = "babillard.html?v=7";
+  if (k === "runs" && !$("runsFrame").src) $("runsFrame").src = "babillard.html?v=14";
   render();
   try { sessionStorage.setItem("hub-tab", k); } catch {}
 }
