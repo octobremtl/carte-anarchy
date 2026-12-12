@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Noël illuminé</title>
-<meta name="claude:search" content="Aide de jeu pour meneur de Shadowrun Anarchy 2.0 : un scénario de Noël où des runners déguisés en Pères Noël doivent incendier un bouc de paille géant et protéger l'autre. La page présente les forces astrales, une mise en contexte avec texte à lire aux joueurs, le déroulé des séances avec cases à cocher, la phase de planification avec compteurs de réserves, les scènes et des fiches de PNJ dépliables avec répliques. Style affiche d'hiver, vert sapin, rouge ruban et paille dorée.">
+<meta name="claude:search" content="Aide de jeu pour meneur de Shadowrun Anarchy 2.0 : un scénario de Noël où des runners déguisés en Pères Noël doivent incendier un bouc de paille géant et protéger l'autre. La page présente les forces astrales et matricielles, une mise en contexte avec texte à lire aux joueurs, le déroulé des séances avec cases à cocher, la phase de planification avec compteurs de réserves, les scènes et des fiches de PNJ dépliables avec répliques. Style affiche d'hiver, vert sapin, rouge ruban et paille dorée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -107,7 +107,7 @@ button{font:inherit;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--straw);outline-offset:2px}
 </style>
 <nav class="nav" aria-label="Sections"><div class="scroll">
-  <a href="#contexte">Contexte</a><a href="#seances">Séances</a><a href="#trame">Trame</a><a href="#planif">Planification</a><a href="#scenes">Scènes</a><a href="#pnj">PNJ</a><a href="#lonestar">Lone Star</a><a href="#astral">Astral</a><a href="#complications">Complications</a><a href="#epilogue">Épilogue</a>
+  <a href="#contexte">Contexte</a><a href="#seances">Séances</a><a href="#trame">Trame</a><a href="#planif">Planification</a><a href="#scenes">Scènes</a><a href="#pnj">PNJ</a><a href="#lonestar">Lone Star</a><a href="#astral">Astral</a><a href="#matrice">Matrice</a><a href="#complications">Complications</a><a href="#epilogue">Épilogue</a>
 </div></nav>
 
 <style>
@@ -283,7 +283,7 @@ th{font-weight:700}
       <tr><td>Rune de garde duale</td><td>Dôme de Force 6 qui couvre tout le bouc. La briser, la tromper ou lancer un sort au travers. Voir <a href="#astral">Forces astrales</a></td></tr>
       <tr><td>Esprit de l'eau gardien</td><td>Enfermé dans le dôme, il éteint tout feu tant qu'il lui reste des services. L'user avant 19 h, le bannir, ou frapper juste après son départ</td></tr>
       <tr><td>Veilleur</td><td>Toute magie est vue et signalée. Profiter de la relève de 18 h 30, ou créer une diversion astrale ailleurs</td></tr>
-      <tr><td>Decker et 3 drones</td><td>Philémon et le rigger : brouiller, boucler les flux vidéo, détourner un drone</td></tr>
+      <tr><td>Decker et 3 drones</td><td>Serveur tactique d'indice 6 et spider en RV. Boucler les flux, détourner un drone, couper le canon à eau. Voir <a href="#matrice">Forces matricielles</a></td></tr>
       <tr><td>Mobmaster Nord</td><td>Si la scène 2 a réussi, le canon crache une bouillie gélifiée</td></tr>
       <tr><td>Caméras KSAF</td><td>Les visages grimés passent en direct. Rester en costume, se fondre dans la course des Pères Noël de Ballard</td></tr>
       <tr><td>Aucune victime</td><td>La foule est à quelques mètres. Le feu ne doit toucher personne</td></tr>
@@ -583,6 +583,113 @@ th{font-weight:700}
     </ul>
   </div></details>
   <p class="sample">Forces des runes, horaires et services fixés pour cette version, d'après les règles de magie du livre de base.</p>
+</div></section>
+
+<style>
+.mtx{background:#0c2a2c;color:#e3f4f1}
+.mtx .lead{color:#a9d1ca}
+.mtx details{background:#123638;border-color:#1f4f50;color:#e3f4f1}
+.mtx summary::after{border-color:#8fc9bf}
+.mtx .test{color:#7fe0cf}
+.mtx .k-mj{background:#2b4a3a;color:#ffd27a}
+.mtx .k-ts{background:#16494d;color:#7fe0cf}
+.mtx th,.mtx td{border-color:#1f4f50}
+.mtx .sample{color:#8fc9bf}
+.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+.srv div{background:#123638;border:1px solid #1f4f50;border-left:5px solid #3fd1b8;border-radius:12px;padding:12px 14px}
+.srv div.hot{border-left-color:#ff6b6b}
+.srv b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;color:#fff}
+.srv i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:30px;color:#7fe0cf;float:right;line-height:1}
+.srv span{font-size:14.5px;color:#c4e3dd}
+</style>
+<section class="band mtx" id="matrice"><div class="wrap">
+  <h2>Forces matricielles</h2>
+  <p class="lead">En RA, la marina déborde : lutins virtuels sur les épaules des passants, pubs qui suivent les clients, flux en direct de KSAF, des milliers de commlinks qui partagent leurs photos. Derrière ce bruit, cinq réseaux comptent pour le run, et deux Mobmasters servent de forteresses.</p>
+  <div class="srv">
+    <div class="hot"><i>6</i><b>Serveurs tactiques Lone Star</b><span>Un par unité, dans chaque Mobmaster. Caméras, drones, portes.</span></div>
+    <div><i>5</i><b>Dépôt d'Aurora</b><span>Sécurité physique du garage. La backdoor de Johnson.</span></div>
+    <div><i>5</i><b>KSAF</b><span>Les flux en direct des deux vans-régie.</span></div>
+    <div><i>4</i><b>HACo</b><span>Planning, SIN des animateurs, matériel de spectacle.</span></div>
+    <div><i>3</i><b>Marché de Noël</b><span>Décor RA, sono, éclairages, machine à fausse neige.</span></div>
+  </div>
+
+  <details><summary><span class="kind k-mj">Règle</span>Rappel : pirater (p. 213-225)</summary><div class="in">
+    <ul>
+      <li><b>Seuil :</b> le Firewall, égal à l'indice du serveur (+1 si le serveur gère la sécurité physique, déjà compté ci-dessus).</li>
+      <li><b>Élever son accès :</b> +1 au seuil pour passer d'aucun accès à Utilisateur, +2 pour Administrateur, +1 d'Utilisateur à Administrateur.</li>
+      <li><b>Backdoor :</b> prendre son temps baisse le seuil (−1 pour une minute, −2 pour une heure, −3 pour un jour), sans rien faire d'autre pendant ce temps.</li>
+      <li><b>Glaces :</b> la Patrouilleuse est toujours là ; son nombre de succès = indice du serveur, contre <span class="test">Furtivité (discrétion matricielle) + Logique</span>. Une fois l'intrus repéré, le serveur active une glace de sa liste par tour. Chaque glace a un FW de 1 et frappe avec un nombre de succès fixe = indice.</li>
+      <li><b>DIEU :</b> sur un test de Piratage, une complication mineure impose 2 dés de risque minimum de plus, une critique +1 au seuil, un désastre fait converger le DIEU (deck brické, choc d'éjection, équipe d'élite en quelques minutes). Seul remède : redémarrer et rester déconnecté une heure.</li>
+      <li><b>Brickage :</b> une caméra brickée cesse d'émettre (et ça se remarque), un drone se pose en mode dégradé.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Les serveurs tactiques Lone Star (indice 6)</summary><div class="in">
+    <p>Chaque unité a son serveur, embarqué dans son Mobmaster : un serveur sécurisé de corporation (5) qui gère de la sécurité physique (+1). Y sont attachés les caméras du périmètre, les trois drones Optic-X2, les portes et le canon à eau du Mobmaster, et les commlinks des agents.</p>
+    <ul>
+      <li><b>Sculpture :</b> un vieux bureau de shérif texan décoré pour Noël, guirlandes sur les barreaux. Les glaces sont des shérifs adjoints à éperons.</li>
+      <li><b>Glaces, dans l'ordre :</b> Patrouilleuse, Pot de colle, Traqueuse, Blaster. La Lone Star veut des arrestations : pas de glace Noire.</li>
+      <li><b>Spider :</b> au Nord, Patch Ivers, en RV dans le Mobmaster. Il intervient dès qu'une Patrouilleuse donne l'alerte.</li>
+      <li><b>Ce que donne l'accès :</b> en Utilisateur, voir les flux et orienter les caméras, donner des ordres aux drones. En Administrateur, couper ou boucler les flux, plonger dans un drone, ouvrir ou verrouiller les portes, couper le canon à eau.</li>
+    </ul>
+    <p><b>Accrocher Philémon :</b> en fouillant le serveur Nord, il peut tomber sur une note de service qui mentionne ZIC (un avis de recherche, un convoi escorté). Une piste pour sa propre histoire, à ne glisser que si ça sert ta campagne.</p>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Le dépôt d'Aurora Avenue (indice 5)</summary><div class="in">
+    <p>Serveur moyen (4) qui gère la sécurité physique du garage (+1) : caméras, maglocks, portail, et la baie de diagnostic où sont branchés les Mobmasters en maintenance.</p>
+    <ul>
+      <li><b>La backdoor de Johnson :</b> un identifiant de maintenance valable la nuit du 11 au 12. Il donne directement un accès Utilisateur ; passer Administrateur ne coûte donc que +1 au seuil.</li>
+      <li><b>Depuis le motel d'en face :</b> une heure à préparer l'intrusion fait encore baisser le seuil de 2. Seuil final pour ouvrir les maglocks ou boucler les caméras : 5 + 1 − 2 = 4.</li>
+      <li><b>Glaces :</b> Patrouilleuse, Pot de colle, Traqueuse, Tueuse.</li>
+      <li><b>Sculpture :</b> un garage blanc et aseptisé ; les glaces sont des bras robotisés de mécanicien.</li>
+    </ul>
+    <p><b>L'indice matriciel sur les Lutins :</b> après leur passage, le Mobmaster Sud affiche un appareil de trop sur sa baie de diagnostic : le module de Slush, déguisé en « capteur de pression ». <span class="test">Perception (matricielle) + Logique</span>, 3 succès pour le remarquer, 5 pour comprendre qu'il touche aux portes.</p>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>HACo (indice 4)</summary><div class="in">
+    <ul>
+      <li><b>Contenu :</b> plannings d'affectation, contrats et SIN des animateurs, fiches du matériel de spectacle (dont la machine à fausse neige).</li>
+      <li><b>Le mot de passe de Gunnar</b> (collé sous son clavier) donne un accès Utilisateur : modifier le planning est un usage normal, donc aucune élévation. Ajouter de fausses SIN au registre demande l'accès Administrateur.</li>
+      <li><b>Glaces :</b> Patrouilleuse, Pot de colle, Tueuse.</li>
+      <li><b>Sculpture :</b> l'atelier du Père Noël, établis et rubans ; les glaces sont des lutins à marteau.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>KSAF et le marché de Noël</summary><div class="in">
+    <p><b>KSAF (indice 5) :</b> les deux vans-régie diffusent en continu. Glaces : Patrouilleuse, Acide, Tueuse. En Administrateur sur une caméra : couper, boucler ou éditer le flux. Utile pour effacer les visages des PJ… ou pour montrer à tout Seattle les faux Pères Noël du Sud en scène 4.</p>
+    <p><b>Marché de Noël (indice 3) :</b> un serveur bas de gamme partagé par les marchands. Il pilote le décor RA, la sono, les guirlandes et la machine à fausse neige du spectacle. Glaces : Patrouilleuse, Pot de colle. Facile à prendre, parfait pour une diversion : couper la lumière, lâcher cent lutins RA dans la foule, lancer « Vive le vent » à plein volume.</p>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Le verrou du Mobmaster Sud (scène 4)</summary><div class="in">
+    <p>Le module de Slush est un appareil de son PAN, protégé par son cyberdeck (Firewall 4). À 19 h, il verrouille les portes et brouille sélectivement les communications du véhicule : le decker de l'unité Sud, enfermé, ne peut rien faire.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Approche</th><th>Test</th><th>Note</th></tr></thead><tbody>
+      <tr><td>Pirater le module</td><td><span class="test">Piratage + Logique</span>, seuil 4 + 2 (Administrateur) = 6</td><td>Slush, dans la foule, peut riposter en cybercombat</td></tr>
+      <tr><td>Passer par le serveur tactique Sud</td><td>Seuil 6 + 2 = 8 pour rouvrir les portes</td><td>Très dur, mais Johnson peut fournir un accès Utilisateur : seuil 7</td></tr>
+      <tr><td>Contourner le brouillage</td><td><span class="test">Électronique + Logique</span> pour trouver un canal laissé libre</td><td>Rend la main au decker Sud enfermé</td></tr>
+      <tr><td>Arracher le module</td><td><span class="test">Ingénierie + Logique</span>, sur place, au pied du camion</td><td>Il faut traverser la foule et les Lutins</td></tr>
+      <tr><td>Bricker le module</td><td>Cybercombat contre le cyberdeck de Slush</td><td>Les portes restent-elles fermées ? À toi de voir…</td></tr>
+    </tbody></table></div>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Le bruit de la foule</summary><div class="in">
+    <ul>
+      <li>Pendant le spectacle, la marina sature : spam RA, milliers de flux, pubs agressives. C'est le cas du centre commercial bondé décrit p. 218 : connexion excellente, mais filtres anti-spam débordés.</li>
+      <li>Applique les effets de bruit (p. 219) aux piratages à distance pendant le spectacle ; un filtre anti-spam ou un amplificateur de signal les réduit.</li>
+      <li>Tout près de l'appareil ciblé (le module, une caméra), aucun relais : le bruit du réseau ne compte plus.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-ts">Tests</span>Pistes pour Philémon et le rigger</summary><div class="in">
+    <ul>
+      <li>Repérer les Patrouilleuses et la sculpture du serveur tactique Nord pendant les animations, sans y entrer : <span class="test">Perception (matricielle) + Logique</span>.</li>
+      <li>Passer une heure sur la backdoor du dépôt depuis le motel, puis boucler les caméras pendant le sabotage.</li>
+      <li>Remarquer le module de Slush dans la baie de diagnostic.</li>
+      <li>Changer le planning HACo avec l'identifiant de Gunnar.</li>
+      <li>Le 16 : boucler les caméras du périmètre Nord, détourner un Optic-X2, couper le canon à eau, ou noyer la marina sous les lutins RA.</li>
+      <li>Scène 4 : libérer le Mobmaster Sud, ou faire passer les Lutins en direct sur KSAF.</li>
+    </ul>
+  </div></details>
+  <p class="sample">Indices, glaces et sculptures fixés pour cette version, d'après les règles de Matrice du livre de base.</p>
 </div></section>
 
 <section class="band" id="complications" style="background:color-mix(in srgb,var(--blue) 5%,var(--bg))"><div class="wrap">
