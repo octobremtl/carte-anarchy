@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Noël illuminé</title>
+<meta name="claude:search" content="Aide de jeu pour meneur de Shadowrun Anarchy 2.0 : un scénario de Noël où des runners déguisés en Pères Noël doivent incendier un bouc de paille géant et protéger l'autre. La page présente les forces astrales, une mise en contexte avec texte à lire aux joueurs, le déroulé des séances avec cases à cocher, la phase de planification avec compteurs de réserves, les scènes et des fiches de PNJ dépliables avec répliques. Style affiche d'hiver, vert sapin, rouge ruban et paille dorée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, jeu : aide de MJ claire, ton léger et décalé
+   IDEA le dépliant d'un marché de Noël scandinave, version Seattle 2080
+   PICTURE la marina de nuit : bouc Nord en flammes, bouc Sud sous gyrophare Lone Star
+   COLOUR sapin nuit, neige, rouge ruban, paille dorée, bleu Lone Star en signal
+   TYPE Barlow Condensed (signalétique) + Barlow
+   LAYOUT titre au-dessus de la scène pleine largeur, nav défilante, sections en colonne, barre de réserves collante en bas */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f6,#0c1916);--ink:light-dark(#10241f,#e9f0ed);--soft:light-dark(#4b5f59,#a7bab3);--card:light-dark(#ffffff,#13241f);--line:light-dark(#d6e0dc,#24392f);--red:light-dark(#c41e26,#ff5a5f);--straw:light-dark(#a86b06,#f0b84a);--blue:light-dark(#1f5bc4,#7fb0ff);--pine:#0f2a24}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,42px);margin-bottom:10px}
+h3{font-size:24px}
+p{margin:.5em 0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.lead{font-size:18px;color:var(--soft);max-width:68ch}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;opacity:.7}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pine);color:#f4efe2}
+.hero .wrap{padding-top:28px}
+.hero h1{font-size:clamp(46px,9vw,84px);color:#fff}
+.hero .sub{font-size:18px;color:#cfe0d8;max-width:60ch;margin:6px 0 0}
+.scene{position:relative;height:clamp(230px,38vw,380px);margin-top:14px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{font-size:14px;padding:3px 10px;border-radius:99px;background:#1c3f36;color:#e8f1ec}
+.flick{transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{from{transform:scaleY(1)}to{transform:scaleY(1.12) skewX(-3deg)}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>Noël illuminé</h1>
+    <p class="sub">Brûler le bouc du marché Nord, sauver celui du Sud, et ne faire aucune victime. Version remaniée du topo de Daegann, pour ta table.</p>
+    <div class="tagrow"><span class="tag">2 séances</span><span class="tag">Ballard, Seattle</span><span class="tag">Ton léger, décalé</span><span class="tag">Règles de planification SRA2</span></div>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-label="Deux boucs de paille sur le parking de la marina, la nuit : le bouc Nord brûle, le bouc Sud est gardé par un Mobmaster de la Lone Star">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f1b"/><stop offset="1" stop-color="#1d4237"/></linearGradient>
+        <linearGradient id="straw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c35c"/><stop offset="1" stop-color="#b9771a"/></linearGradient>
+        <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffcf4a"/><stop offset=".6" stop-color="#ff6a1f"/><stop offset="1" stop-color="#d4202a" stop-opacity=".2"/></linearGradient>
+        <symbol id="goat" viewBox="0 0 220 240">
+          <path d="M40 200 L48 120 Q50 92 80 88 L150 88 Q172 90 172 118 L176 200 L160 200 L156 140 L70 140 L62 200 Z" fill="url(#straw)"/>
+          <path d="M150 92 L170 30 Q176 12 196 16 L206 22 Q214 34 200 46 L182 60 L176 104 Z" fill="url(#straw)"/>
+          <path d="M184 20 Q150 -6 128 22 Q142 10 166 24" fill="none" stroke="#e4a53a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M194 18 Q214 -14 236 6" fill="none" stroke="#e4a53a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M60 104 L164 104 M58 124 L168 124 M174 52 L192 40" stroke="#c41e26" stroke-width="9"/>
+          <path d="M48 120 L70 140 L62 200 L40 200 Z" fill="#000" opacity=".18"/>
+        </symbol>
+      </defs>
+      <rect width="1200" height="380" fill="url(#sky)"/>
+      <g id="flakes" fill="#fff" opacity=".7"></g>
+      <path d="M0 300 L1200 300 L1200 380 L0 380Z" fill="#dfe8e4"/>
+      <path d="M0 300 Q300 288 600 300 T1200 296 L1200 312 L0 312Z" fill="#fff"/>
+      <g fill="#123129">
+        <path d="M0 300 L0 250 L60 250 L60 236 L130 236 L130 300Z"/>
+        <path d="M1080 300 L1080 240 L1200 240 L1200 300Z"/>
+      </g>
+      <use href="#goat" x="170" y="96" width="220" height="210"/>
+      <g class="flick"><path d="M215 300 Q205 200 260 150 Q250 210 290 190 Q300 130 330 110 Q340 200 360 210 Q380 180 376 150 Q420 230 380 300Z" fill="url(#fire)" opacity=".92"/></g>
+      <path d="M150 300 L150 262 M150 270 L420 270 M420 300 L420 262 M240 300 L240 262 M330 300 L330 262" stroke="#8aa39a" stroke-width="4"/>
+      <use href="#goat" x="760" y="96" width="220" height="210"/>
+      <ellipse cx="870" cy="240" rx="150" ry="110" fill="none" stroke="#7fb0ff" stroke-width="3" stroke-dasharray="6 10" opacity=".8"/>
+      <path d="M740 300 L740 262 M740 270 L1010 270 M1010 300 L1010 262 M830 300 L830 262 M920 300 L920 262" stroke="#8aa39a" stroke-width="4"/>
+      <g transform="translate(1000 236)">
+        <rect x="0" y="10" width="170" height="54" rx="6" fill="#d8dde3"/>
+        <rect x="0" y="40" width="170" height="24" fill="#1f5bc4"/>
+        <rect x="118" y="0" width="52" height="40" rx="5" fill="#c7ced6"/>
+        <rect x="126" y="8" width="36" height="16" fill="#2a3a46"/>
+        <path d="M40 10 L70 -6 L96 -6" stroke="#5b6670" stroke-width="7" fill="none"/>
+        <circle cx="34" cy="66" r="12" fill="#1a1f24"/><circle cx="136" cy="66" r="12" fill="#1a1f24"/>
+        <rect x="128" y="-8" width="14" height="8" fill="#ff3b3b"/><rect x="146" y="-8" width="14" height="8" fill="#3b8bff"/>
+      </g>
+      <text x="280" y="352" text-anchor="middle" font-family="Barlow Condensed" font-size="24" fill="#10241f">Marché Nord</text>
+      <text x="870" y="352" text-anchor="middle" font-family="Barlow Condensed" font-size="24" fill="#10241f">Marché Sud</text>
+    </svg>
+  </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px);max-width:1000px;margin:0 auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:var(--line);outline:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.btn:hover{border-color:var(--soft)}
+.btn:focus-visible{outline:3px solid var(--straw);outline-offset:2px}
+</style>
+<nav class="nav" aria-label="Sections"><div class="scroll">
+  <a href="#contexte">Contexte</a><a href="#seances">Séances</a><a href="#trame">Trame</a><a href="#planif">Planification</a><a href="#scenes">Scènes</a><a href="#pnj">PNJ</a><a href="#lonestar">Lone Star</a><a href="#astral">Astral</a><a href="#complications">Complications</a><a href="#epilogue">Épilogue</a>
+</div></nav>
+
+<style>
+.read{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:16px 20px;margin-top:16px;font-size:17.5px}
+.read .lbl{font-weight:700;color:var(--red);font-size:14px;display:block;margin-bottom:4px}
+.read p{font-style:italic}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
+.ctx div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--straw);border-radius:12px;padding:14px 16px}
+.ctx h3{margin-bottom:6px}
+.ctx p{font-size:15.5px}
+</style>
+<section class="band" id="contexte"><div class="wrap">
+  <h2>Contexte · Noël 2084 à Seattle</h2>
+  <p class="lead">De quoi poser l'ambiance avant le briefing. Le texte encadré se lit tel quel aux joueurs ; le reste est pour toi.</p>
+  <div class="read">
+    <span class="lbl">À lire aux joueurs</span>
+    <p>Décembre 2084. Downtown a sorti le grand jeu : guirlandes holographiques sur chaque tour, publicités RA qui vous souhaitent « Joyeux Noël » avec votre prénom, et des essaims de drones qui dessinent des sapins au-dessus de la baie. Le métroplexe fête son premier vrai Noël depuis la déclaration d'indépendance, et tout le monde veut que ça se voie.</p>
+    <p>À Ballard, c'est plus vieux jeu. Sur le parking de la marina, deux marchés de Noël sentent le vin chaud, le hareng fumé et le soykaf à la cannelle. Au milieu de chacun se dresse un bouc de paille de plusieurs étages, cornes au ciel, rubans rouges au cou. Et chaque année, quelqu'un finit par y mettre le feu.</p>
+    <p>Cette année, la gouverneure a dit non. La Lone Star est sur place. Et vous, vous avez rendez-vous dans un bar avec un Johnson qui a l'air d'avoir dix-neuf ans.</p>
+  </div>
+  <div class="ctx">
+    <div>
+      <h3>Le julbock</h3>
+      <p>Le bouc de Noël vient des traditions scandinaves : figure de paille liée aux fêtes de fin d'année, on le retrouve en petit dans les sapins et en géant sur les places. Le plus célèbre, celui de Gävle en Suède, est dressé depuis 1966 et a été incendié un nombre absurde de fois. Ballard, vieux quartier scandinave, a repris la tradition… et la malédiction.</p>
+    </div>
+    <div>
+      <h3>Un running gag devenu viral</h3>
+      <p>Graffitis, tags RA, drones « perdus » qui s'écrasent dessus, et surtout le feu. Un défi viral circule chaque décembre : être celui qui fait tomber le bouc, en direct si possible. Les paris en ligne cotent l'heure de l'incendie. KSAF a installé deux vans-régie : des milliers de spectateurs regardent les boucs en continu.</p>
+    </div>
+    <div>
+      <h3>Pourquoi c'est sensible cette année</h3>
+      <p>Depuis l'indépendance, les fêtes sont devenues un symbole : une ville qui tient debout toute seule. La gouverneure Potter ne veut pas d'un bouc qui flambe à la tridéo. Elle a mis la pression sur la Lone Star, qui a répondu par un dispositif massif… confié à des recrues, avec une compétition interne à la clé.</p>
+    </div>
+    <div>
+      <h3>La rivalité des recrues</h3>
+      <p>Bonus et mention positive pour l'unité la plus efficace, mauvaise mention pour celle qui perd son bouc. À l'approche des fêtes, chaque unité soupçonne l'autre de vouloir tricher. Les deux ont raison.</p>
+    </div>
+  </div>
+  <details><summary><span class="kind k-mj">MJ</span>Ambiance : ce qu'on voit, entend, sent</summary><div class="in">
+    <ul>
+      <li><b>Le ciel :</b> spectacles de drones, drones de livraison chargés de cadeaux, un dirigeable publicitaire Horizon qui passe en boucle.</li>
+      <li><b>La rue :</b> la buée des respirations, la neige fondue grise, des vendeurs de châtaignes au soja, des chorales d'enfants corporatistes en uniforme.</li>
+      <li><b>La RA :</b> des lutins virtuels qui sautent sur les épaules des passants, des pubs qui suivent les clients, des filtres « bonnet de Père Noël » imposés par défaut.</li>
+      <li><b>La marina :</b> l'odeur de la paille humide et du goudron, les mâts qui cliquettent, les gyrophares bleus de la Lone Star sur la neige.</li>
+      <li><b>La météo :</b> crachin glacé, neige collante, parfois une vraie tempête. Elle peut devenir un acteur du scénario (voir Complications).</li>
+    </ul>
+  </div></details>
+  <details><summary><span class="kind k-mj">MJ</span>Rumeurs à glisser en jeu</summary><div class="in">
+    <ul>
+      <li>« L'an dernier, le bouc a tenu trois jours. Record de durée depuis dix ans. »</li>
+      <li>« Les recrues du Nord disent que celles du Sud ont acheté un pyromane. Et vice versa. »</li>
+      <li>« Il paraît qu'un collectif d'hackers paie en crypto la première vidéo du bouc en flammes. »</li>
+      <li>« Les marchands du Nord et du Sud se détestent : ils se disputent le même parking depuis des années. »</li>
+    </ul>
+    <p class="sample">Le défi viral, les paris et les rumeurs sont inventés pour cette version.</p>
+  </div></details>
+</div></section>
+
+<style>
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.steps input{width:24px;height:24px;margin:2px 10px;accent-color:var(--red)}
+.steps b{display:block}
+.steps span{color:var(--soft);font-size:15px}
+.steps .t{font-weight:700;white-space:nowrap;color:var(--straw);font-variant-numeric:tabular-nums}
+.steps li:has(input:checked){opacity:.55}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+</style>
+<section class="band" id="seances"><div class="wrap">
+  <h2>Déroulé des séances</h2>
+  <p class="lead">Deux séances d'environ 3 h 30. Coche au fur et à mesure : l'état reste enregistré dans ce navigateur.</p>
+  <div class="split">
+    <div>
+      <h3>Séance 1 · Se faire engager</h3>
+      <ol class="steps" data-k="s1">
+        <li><input type="checkbox" aria-label="fait"><div><b>Briefing au bar</b><span>Johnson et ses « clients » trop raides. Offre, dispositif, deux leviers : la HACo et le dépôt. Négociation de la paie.</span></div><span class="t">30 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Planification, phase 1</b><span>Approche générale, un test par joueur, réserve commune.</span></div><span class="t">30 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Scène 1 · Recrutement HACo</b><span>Entretien, numéro improvisé, puis obtenir le marché Nord.</span></div><span class="t">30 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Saynètes d'animation</b><span>2 ou 3 au choix, dont une qui montre les Lutins.</span></div><span class="t">40 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Scène 2 · Nuit au dépôt</b><span>Sabotage, fausse inspection, indice du mauvais véhicule.</span></div><span class="t">60 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Coupure</b><span>Finir sur la sortie du dépôt, le doute sur les « inspecteurs ».</span></div><span class="t">5 min</span></li>
+      </ol>
+    </div>
+    <div>
+      <h3>Séance 2 · Le soir du 16</h3>
+      <ol class="steps" data-k="s2">
+        <li><input type="checkbox" aria-label="fait"><div><b>Rappel et indices</b><span>Ce que les PJ savent des Lutins. Réserve restante.</span></div><span class="t">10 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Planification, phase 2</b><span>Les verrous du bouc Nord. Option : une difficulté de plus à l'apogée.</span></div><span class="t">30 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Scène 3 · Que le spectacle commence</b><span>Journée d'animation, contrôle Lone Star, mise à feu, fuite.</span></div><span class="t">60 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Scène 4 · Bataille de Pères Noël</b><span>Appel paniqué, Mobmaster Sud verrouillé, horloge du mage.</span></div><span class="t">50 min</span></li>
+        <li><input type="checkbox" aria-label="fait"><div><b>Épilogue et paiement</b><span>Bonus, SIN grillées, retombées KSAF.</span></div><span class="t">20 min</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tools"><button class="btn" id="resetSteps">Décocher tout</button></div>
+</div></section>
+
+<style>
+.dark{background:var(--pine);color:#e9f0ed}
+.dark .lead{color:#bcd0c8}
+.tl{display:grid;gap:0;margin-top:18px;border-left:3px solid #e3a93b;padding-left:18px}
+.tl div{position:relative;padding:8px 0 12px}
+.tl div::before{content:"";position:absolute;left:-26px;top:14px;width:13px;height:13px;border-radius:50%;background:#e3a93b;border:3px solid var(--pine)}
+.tl div.key::before{background:#ff5a5f}
+.tl b{font-family:"Barlow Condensed",sans-serif;font-size:21px;color:#fff;display:block}
+.secret{margin-top:22px;background:#173a31;border-radius:14px;padding:16px 18px}
+.secret h3{color:#f0b84a}
+</style>
+<section class="band dark" id="trame"><div class="wrap">
+  <h2>La trame en une minute</h2>
+  <p class="lead">Deux unités de recrues de la Lone Star gardent chacune un bouc. L'unité la plus efficace touche un bonus ; celle qui perd son bouc écope d'une mauvaise mention. Le Johnson de l'unité Sud engage les PJ pour brûler le bouc Nord. L'unité Nord a eu la même idée et engagé les Lutins.</p>
+  <div class="tl">
+    <div><b>Début décembre · Briefing</b>Johnson rencontre les PJ dans un bar, avance et promesse du bonus.</div>
+    <div><b>Le lendemain · Recrutement HACo</b>Entretiens, puis deux jours de formation.</div>
+    <div><b>Jusqu'au 15 · Animations</b>Centres commerciaux de Downtown et marchés de la marina, toujours avec la manager.</div>
+    <div class="key"><b>Nuit du 11 au 12 · Fenêtre de maintenance</b>Les deux Mobmasters sont au dépôt d'Aurora Avenue la veille de leur déploiement. Les deux Johnson connaissent ce créneau.</div>
+    <div class="key"><b>16 décembre, 19 h · Les deux spectacles</b>Représentation simultanée au pied des deux boucs. Les deux équipes de runners frappent en même temps.</div>
+  </div>
+  <div class="secret">
+    <h3>Ce que les joueurs ignorent</h3>
+    <p>Au dépôt, les Lutins ne viennent pas saboter l'eau. Ils posent un module sur le verrouillage des portes du Mobmaster Sud. Le 16 à 19 h, ils le déclenchent : le poste de commandement de l'unité Sud (decker, rigger, Johnson, la patrouille en pause) se retrouve enfermé. L'incendie du Nord, allumé par les PJ, attire toutes les patrouilles indépendantes. Chaque équipe sert de diversion à l'autre.</p>
+  </div>
+</div></section>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+summary{cursor:pointer;list-style:none;padding:12px 44px 12px 16px;font-weight:600;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+summary:focus-visible{outline:3px solid var(--straw);outline-offset:-3px;border-radius:12px}
+.in{padding:0 16px 14px}
+.in ul{padding-left:20px;margin:.4em 0}
+.in li{margin:.25em 0}
+.kind{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.k-mj{background:color-mix(in srgb,var(--straw) 20%,transparent);color:var(--straw)}
+.k-sc{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.k-ts{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.say{border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:8px 0;font-style:italic}
+.test{font-weight:600;color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+</style>
+<section class="band" id="planif"><div class="wrap">
+  <h2>Planification</h2>
+  <p class="lead">Les joueurs annoncent seulement l'entame du plan (« on se fait engager comme animateurs », « on entre au dépôt en faux techniciens »). Le reste se construit en jeu par flashbacks.</p>
+  <details open><summary><span class="kind k-mj">Règle</span>Rappel SRA2, p. 78</summary><div class="in">
+    <ul>
+      <li>Chaque joueur dit comment son personnage contribue, puis fait un <b>test de planification</b> avec la compétence qui colle. Les règles de risque s'appliquent.</li>
+      <li>Chaque succès = 1 point d'Anarchy dans la <b>réserve de planification</b>, commune, sans plafond.</li>
+      <li>Peu de temps avant l'action : 2 succès pour 1 point. Ici, plutôt pour la phase dépôt (quelques jours seulement).</li>
+      <li>Pendant l'action, face à un obstacle, un joueur déclenche un <b>flashback</b> : il raconte ce que son perso avait prévu. La réserve de planification paie les bonus justifiés par la préparation ; la réserve personnelle sert à tout.</li>
+      <li>Plan du dépôt : tu peux le donner contre 2 des points qu'ils viennent de gagner. Il peut être un peu faux, ça laisse de la place aux flashbacks.</li>
+      <li>Option (mode narration partagée) : chaque série de tests supplémentaire ajoute une difficulté à l'apogée.</li>
+    </ul>
+  </div></details>
+  <details><summary><span class="kind k-ts">Tests</span>Pistes de contribution par personnage</summary><div class="in">
+    <div class="scroll"><table class="stack"><thead><tr><th>PJ</th><th>Contribution possible</th><th>Test</th></tr></thead><tbody>
+      <tr><td>Nikki</td><td>Charmer Gunnar au planning de la HACo, obtenir le calendrier de maintenance du dépôt par un contact</td><td class="test">Influence + Charisme · Réseau + Charisme</td></tr>
+      <tr><td>Philémon</td><td>Sonder le réseau du dépôt via la backdoor, fouiller le serveur de planning HACo</td><td class="test">Piratage + Logique · Électronique + Logique</td></tr>
+      <tr><td>Daniel Boomer</td><td>Repérer la barrière et les veilleurs depuis l'astral, sans se faire voir</td><td class="test">Perception + Logique</td></tr>
+      <tr><td>Rigger</td><td>Drones de reco sur Aurora Avenue, repérer les rondes depuis le motel en face</td><td class="test">Perception + Logique</td></tr>
+      <tr><td>Grumax</td><td>Se faire des alliés parmi les vrais animateurs, trouver où acheter des feux de spectacle sans questions</td><td class="test">Réseau + Charisme</td></tr>
+    </tbody></table></div>
+    <p>Chaque test réussi donne aussi une information que <b>le joueur invente</b> : un horaire de ronde, un agent qui fume dehors, un défaut du scanner…</p>
+  </div></details>
+  <details><summary><span class="kind k-mj">MJ</span>Les verrous du bouc Nord</summary><div class="in">
+    <p>Le topo ne dit pas comment brûler le bouc. Pose ces obstacles ; laisse les joueurs choisir comment les ouvrir.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Verrou</th><th>Pistes</th></tr></thead><tbody>
+      <tr><td>Ignifuge</td><td>Chaleur très forte (feux de Bengale au magnésium dans le spectacle), ou fluide de la machine à fausse neige remplacé par un accélérant</td></tr>
+      <tr><td>Clôtures et contrôle</td><td>Le spectacle se joue dans la première clôture. Fouille des sacs : cacher le matériel dans les accessoires, le déposer avant, ou leurrer le scanner</td></tr>
+      <tr><td>Rune de garde duale</td><td>Dôme de Force 6 qui couvre tout le bouc. La briser, la tromper ou lancer un sort au travers. Voir <a href="#astral">Forces astrales</a></td></tr>
+      <tr><td>Esprit de l'eau gardien</td><td>Enfermé dans le dôme, il éteint tout feu tant qu'il lui reste des services. L'user avant 19 h, le bannir, ou frapper juste après son départ</td></tr>
+      <tr><td>Veilleur</td><td>Toute magie est vue et signalée. Profiter de la relève de 18 h 30, ou créer une diversion astrale ailleurs</td></tr>
+      <tr><td>Decker et 3 drones</td><td>Philémon et le rigger : brouiller, boucler les flux vidéo, détourner un drone</td></tr>
+      <tr><td>Mobmaster Nord</td><td>Si la scène 2 a réussi, le canon crache une bouillie gélifiée</td></tr>
+      <tr><td>Caméras KSAF</td><td>Les visages grimés passent en direct. Rester en costume, se fondre dans la course des Pères Noël de Ballard</td></tr>
+      <tr><td>Aucune victime</td><td>La foule est à quelques mètres. Le feu ne doit toucher personne</td></tr>
+    </tbody></table></div>
+  </div></details>
+</div></section>
+
+<style>
+.sc{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}
+.sc:first-of-type{border-top:0;margin-top:8px}
+.sc h3{font-size:clamp(24px,3.6vw,30px)}
+.sc .meta{color:var(--soft);font-size:15px;margin:2px 0 6px}
+.cut{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px dashed var(--red);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+</style>
+<section class="band" id="scenes" style="background:color-mix(in srgb,var(--straw) 6%,var(--bg))"><div class="wrap">
+  <h2>Scènes</h2>
+  <div class="tools"><button class="btn" id="openAll">Tout déplier</button><button class="btn" id="closeAll">Tout replier</button></div>
+
+  <article class="sc">
+    <h3>Briefing · Le bar</h3>
+    <p class="meta">Séance 1 · le Skål, bar de marins de Ballard, début décembre</p>
+    <p>Johnson est jeune, poli, mal à l'aise, en costume trop neuf. Trois collègues jouent les clients au comptoir : dos trop droits, sodas, coupes réglementaires. Il a préparé son discours, et ça se voit. Il expose la compétition, le dispositif, puis ses deux idées : se faire engager à la HACo, et saboter le Mobmaster Nord au dépôt.</p>
+    <details><summary><span class="kind k-sc">Script</span>Le discours de Johnson, étape par étape</summary><div class="in">
+      <p><b>1. L'accroche</b></p>
+      <p class="say">« Merci d'être venus. Je… on ne fait pas ça d'habitude. Vous avez vu les boucs de la marina ? Disons que j'ai besoin que l'un d'eux passe un très mauvais Noël. »</p>
+      <p><b>2. Qui il est</b> (il finit par l'avouer, mal à l'aise)</p>
+      <p class="say">« Je suis à la Lone Star. Recrue. Oui, je sais. Mais ce soir je suis juste un client qui paie bien. »</p>
+      <p><b>3. Le contexte</b></p>
+      <p class="say">« La gouverneure veut un Noël sans bouc brûlé. La Star a mis une unité par bouc, des recrues. Et pour nous motiver, ils en ont fait un concours : la meilleure unité touche une prime et une bonne note au dossier. Celle qui perd son bouc, c'est l'inverse. Pour une recrue, une mauvaise note, c'est dix ans de patrouille dans les Barrens. »</p>
+      <p><b>4. Le travail</b></p>
+      <p class="say">« Trois choses. Le bouc du marché Nord brûle. Le nôtre, au Sud, reste debout. Et personne n'est blessé. Personne. Pas un passant, pas un agent, pas un enfant. Si quelqu'un finit à l'hôpital, je ne vous ai jamais rencontrés. »</p>
+      <p><b>5. La difficulté</b> (il est honnête, c'est sa façon d'inspirer confiance)</p>
+      <p class="say">« Je ne vais pas vous mentir, c'est bien gardé. Statue ignifugée, clôtures, barrière magique, une unité complète jour et nuit, un decker, des drones, un mage en astreinte. Et un Mobmaster avec canon à eau à côté. »</p>
+      <p><b>6. Les deux failles</b></p>
+      <p class="say">« À partir du 16, une troupe de Pères Noël et d'elfes fait un spectacle tous les soirs à 19 h, au pied des boucs. La HACo recrute demain. Et le Mobmaster Nord passe en maintenance au dépôt d'Aurora la nuit du 11. Je peux vous ouvrir leur réseau cette nuit-là. Ne me demandez pas comment. »</p>
+      <p><b>7. La paie</b> (voir plus bas)</p>
+      <p class="say">« On a mis nos économies en commun pour l'avance. Et la prime de la compétition, toute la prime, elle est pour vous. Nous, on garde juste la bonne note au dossier. C'est ça qui compte pour nous. »</p>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>La paie</summary><div class="in">
+      <div class="scroll"><table class="stack"><thead><tr><th>Élément</th><th>Proposition</th><th>Quand</th></tr></thead><tbody>
+        <tr><td>Avance</td><td>2 000¥ par runner, en créditube certifié</td><td>Au bar</td></tr>
+        <tr><td>Prime de la compétition</td><td>40 000¥ pour l'équipe, à se partager</td><td>Après Noël, quand la Star verse la prime</td></tr>
+        <tr><td>Frais</td><td>Déguisements, additif, petits pots-de-vin : couverts par la préparation, sans coût en nuyens</td><td>—</td></tr>
+        <tr><td>Échec</td><td>Rien de plus que l'avance. Johnson disparaît.</td><td>—</td></tr>
+      </tbody></table></div>
+      <p class="sample">Montants proposés, à calibrer selon le rythme de progression de ta table (un niveau d'atout coûte 5 000¥).</p>
+      <p><b>La faiblesse du deal :</b> la prime n'est versée qu'après Noël, et seulement si l'unité gagne. Les runners travaillent donc à crédit pour des recrues fauchées. Un bon négociateur le relèvera.</p>
+    </div></details>
+    <details><summary><span class="kind k-ts">Tests</span>Négociation</summary><div class="in">
+      <p>Johnson ne peut pas monter la prime : ce n'est pas son argent. Il n'a que ses économies et sa carrière. Sur un <span class="test">Influence + Charisme</span> réussi de Nikki, il cède <b>une</b> de ces options, deux sur une belle réussite :</p>
+      <ul>
+        <li>L'avance passe à 4 000¥ par runner (il vide son compte).</li>
+        <li>Il devient un contact pour l'équipe après le run : une recrue de la Lone Star qui leur doit tout.</li>
+        <li>Il fournit le tableau des rondes de l'unité Nord : 1 point dans la réserve de planification.</li>
+        <li>Il garantit la paie : les identités de ses collègues en gage, chez un tiers.</li>
+      </ul>
+      <p>Une complication peut vouloir dire que les faux clients au comptoir s'agitent, ou que Johnson prend peur et baisse son offre.</p>
+    </div></details>
+    <details><summary><span class="kind k-sc">Script</span>Réponses aux questions des joueurs</summary><div class="in">
+      <p><b>Pourquoi vous ne le faites pas vous-mêmes ?</b></p>
+      <p class="say">« Si un agent de la Star se fait prendre à brûler le bouc de ses collègues, c'est la prison. Vous, au pire, vous êtes des vandales en costume de lutin. »</p>
+      <p><b>Pourquoi nous ?</b></p>
+      <p class="say">« On nous a dit que vous saviez faire les choses proprement. Et vous ne figurez dans aucun de nos fichiers. Enfin, pas encore. »</p>
+      <p><b>Et si on se fait prendre ?</b></p>
+      <p class="say">« Alors vous ne me connaissez pas, et je ne vous connais pas. Mais pour un bouc de paille, ça reste du vandalisme. Tant que personne n'est blessé. »</p>
+      <p><b>L'autre unité fait la même chose ?</b></p>
+      <p class="say">« … On a entendu des rumeurs. C'est pour ça que notre bouc doit rester debout. Si vous voyez quelque chose de louche au Sud, je veux le savoir. »</p>
+      <p><b>Pourquoi tant d'histoires pour un bouc ?</b></p>
+      <p class="say">« Parce que la gouverneure regarde. Et KSAF aussi. Et des milliers de gens parient sur l'heure de l'incendie. »</p>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>Ce qui peut convaincre chaque PJ</summary><div class="in">
+      <ul>
+        <li><b>Daniel Boomer :</b> ridiculiser une force de police corporatiste devant tout Seattle, sans blesser personne.</li>
+        <li><b>Grumax :</b> un job où l'interdiction de tuer est une règle du contrat, pas une contrainte qu'il doit imposer aux autres.</li>
+        <li><b>Philémon :</b> une backdoor dans un réseau de la Lone Star, même pour une nuit. Ce qu'on y voit en passant peut toujours servir.</li>
+        <li><b>Nikki :</b> un rôle sur scène, en direct, et un Johnson facile à manœuvrer.</li>
+        <li><b>Le rigger :</b> mettre les mains dans un Ares Mobmaster.</li>
+      </ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>Ce que Johnson donne aux runners</summary><div class="in">
+      <ul><li>Un commlink jetable pour le joindre.</li><li>La date et l'adresse des auditions HACo.</li><li>L'adresse du dépôt et l'accès temporaire à son réseau, valable la nuit du 11 au 12.</li><li>La composition et la routine des unités, telles qu'il les connaît : il ne sait rien de l'organisation propre de l'unité Nord.</li></ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>Ce que Johnson sait et ne dit pas</summary><div class="in">
+      <ul><li>Le calendrier de maintenance : nuit du 11 au 12, Mobmasters des deux unités au dépôt.</li><li>Il a « emprunté » la backdoor dans les accès de maintenance. Si ça se sait, il est fini.</li><li>Il a entendu dire que l'unité Nord « prépare quelque chose », sans plus.</li></ul>
+      <p>Saynète facultative : un PJ repère les faux clients en deux secondes. <span class="test">Perception + Logique</span>, sans risque.</p>
+    </div></details>
+  </article>
+
+  <article class="sc">
+    <h3>Scène 1 · Animations de Noël</h3>
+    <p class="meta">Séance 1 · HACo, Downtown, marina de Ballard</p>
+    <p>La Holiday Animation Co (HACo) recrute dès le lendemain. Entretien simple, puis un numéro improvisé. Être engagés ne suffit pas : il faut être affectés au marché Nord. Ajouter de fausses SIN au dernier moment reste possible mais voyant : la manager connaît son équipe et la Lone Star a reçu la liste.</p>
+    <details><summary><span class="kind k-ts">Tests</span>Recrutement et affectation</summary><div class="in">
+      <ul><li>Numéro improvisé : <span class="test">Influence + Charisme</span> (ou l'atout le plus absurde du perso).</li><li>Obtenir le Nord auprès de Gunnar : <span class="test">Influence + Charisme</span>, ou pirater le planning : <span class="test">Piratage + Logique</span>.</li></ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>Saynètes au choix (2 ou 3)</summary><div class="in">
+      <ul>
+        <li><b>Des gangers</b> s'en prennent au stand. Les PJ encaissent ou s'en occupent, en costume d'elfe.</li>
+        <li><b>Une mère odieuse</b> exige le renvoi du « gros troll qui fait peur aux enfants ». Grumax, sensible, est parfait pour celle-là.</li>
+        <li><b>Un drone Lone Star</b> s'attarde sur un PJ : maquillage qui trouble la reconnaissance faciale, ou fausse SIN qui cloche ?</li>
+        <li><b>Une jeune elfe</b> fait les poches des passants. La dénoncer, la laisser faire, ou s'en faire une contact (Lilja).</li>
+        <li><b>Une équipe d'Horizon</b> tourne un clip pour la mairie. Briller et finir sur les écrans géants de la ville, ou saboter sa prestation et risquer le poste.</li>
+        <li><b>Un enfant</b> sur les genoux du Père Noël murmure qu'il voudrait que son père parte, parce qu'il fait peur. Un moment grave à gérer, sans obligation de suite.</li>
+        <li><b>Daniel Boomer</b> doit porter des bois de renne en RA. Il n'en voit aucun.</li>
+      </ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">Indice</span>Montrer les Lutins</summary><div class="in">
+      <p>Les Lutins sont l'équipe d'animation du marché Sud. Fais-les croiser au vestiaire ou en formation : une cheffe trop à l'aise, un troll qui ne sourit jamais. Rien de suspect encore, juste des visages à mémoriser.</p>
+    </div></details>
+  </article>
+
+  <article class="sc">
+    <h3>Scène 2 · Le dépôt d'Aurora Avenue</h3>
+    <p class="meta">Séance 1 · nuit du 11 au 12 · nord de Greenwood, sécurité B</p>
+    <p>Le dépôt fait face à un motel et à un self-storage : bons postes d'observation. Site bien gardé, mais la backdoor ouvre le réseau. Les deux Mobmasters sont garés côte à côte pour la maintenance.</p>
+    <details><summary><span class="kind k-mj">MJ</span>Le sabotage</summary><div class="in">
+      <ul>
+        <li><b>Option rapide :</b> verser un additif gélifiant (polymère super-absorbant) dans le réservoir du Mobmaster Nord. Quelques minutes, mais il faut accéder à la trappe. <span class="test">Ingénierie + Logique</span> pour bien doser.</li>
+        <li><b>Option lente :</b> vidanger l'eau traitée et remplir d'eau brute. Long et bruyant : plusieurs tests, et la scène d'inspection tombe en plein milieu.</li>
+        <li><b>Couverture :</b> discrétion (<span class="test">Furtivité + Agilité</span>) ou faux techniciens et inspecteurs (<span class="test">Influence + Charisme</span>), plus sûr.</li>
+      </ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>La fausse inspection</summary><div class="in">
+      <p>Une « équipe de conformité Ares » débarque : ce sont les Lutins, grimés. Leur vrai but est de poser un module sur le verrouillage des portes du <b>Mobmaster Sud</b>. Il leur faut 15 minutes dans la cabine. Si les PJ jouent les techniciens, les Lutins leur font faire une démonstration… sur le Mobmaster Sud, ce qui leur ouvre la cabine. Une fois le module posé, ils signent un formulaire et repartent.</p>
+      <p><b>Indice à semer :</b> un PJ remarque que « l'inspecteur » est resté longtemps sous le tableau de bord du mauvais véhicule. <span class="test">Perception + Logique</span>. Un autre trouve un des visages étrangement familier.</p>
+    </div></details>
+    <details><summary><span class="kind k-sc">Script</span>Les « inspecteurs »</summary><div class="in">
+      <p class="say">Mistletoe : « Inspection surprise, division flotte. Vous êtes l'équipe de nuit ? Parfait, vous allez nous aider. »</p>
+      <p class="say">Mistletoe : « Montrez-moi le cycle de la pompe. Non, pas celui-là. Celui-là. »</p>
+      <p class="say">Slush, sous le tableau de bord : « Faisceau conforme. Rien à signaler. Rien du tout. »</p>
+    </div></details>
+  </article>
+
+  <article class="sc">
+    <h3>Scène 3 · Que le spectacle commence</h3>
+    <p class="meta">Séance 2 · 16 décembre</p>
+    <div class="cut">Coupé : l'échange des équipes Nord/Sud du topo d'origine. Les PJ restent au Nord, les Lutins au Sud.</div>
+    <p>Le matin, photos avec les enfants dans un centre commercial. Dès 18 h, stand et déambulation au marché Nord. À 19 h, une heure de spectacle au pied du bouc, après le contrôle de la Lone Star. Puis la mise à feu, et la fuite : une partie de l'unité Nord combat l'incendie, l'autre poursuit les PJ.</p>
+    <details><summary><span class="kind k-mj">MJ</span>Rythme de la scène</summary><div class="in">
+      <ul><li><b>18 h :</b> dernier repérage, le bouc Sud est visible de l'autre côté du parking. Les Lutins y sont aussi.</li><li><b>18 h 55 :</b> contrôle Lone Star des sacs et accessoires. Temps fort de bluff ou de flashback.</li><li><b>19 h :</b> le spectacle ; les verrous tombent un à un, appuyés sur la réserve.</li><li><b>Mise à feu :</b> le canon du Mobmaster Nord crache de la gelée (si sabotage réussi).</li><li><b>Fuite :</b> la foule, la neige, des dizaines de Pères Noël. C'est là que Johnson appelle.</li></ul>
+    </div></details>
+    <details><summary><span class="kind k-sc">Script</span>Contrôle de la Lone Star</summary><div class="in">
+      <p class="say">Agent Pike : « Sac du Père Noël, ouvert. Les cadeaux aussi. Tous. »</p>
+      <p class="say">Agent Pike : « C'est quoi, ça ? — Des feux de Bengale. — Pour un spectacle d'enfants ? … Bon. Ça reste à trois mètres de la statue. »</p>
+    </div></details>
+  </article>
+
+  <article class="sc">
+    <h3>Scène 4 · Bataille de Pères Noël</h3>
+    <p class="meta">Séance 2 · marché Sud, 19 h et quelques</p>
+    <p>Pendant la fuite, Johnson appelle, paniqué. Lui et une partie de son unité sont enfermés dans le Mobmaster Sud. Dehors, 2 ou 3 agents négocient avec les Lutins, déguisés et entourés d'enfants, devant les caméras KSAF. Personne n'ose taser le Père Noël en direct. La barrière du bouc Sud cède peu à peu.</p>
+    <details><summary><span class="kind k-mj">MJ</span>Pourquoi l'unité Sud est coincée</summary><div class="in">
+      <ul><li>Le Mobmaster est le poste de commandement : decker et rigger y travaillent. Les enfermer coupe la Matrice et laisse les drones en automatique.</li><li>Johnson coordonne le spectacle depuis les écrans. La patrouille en pause s'y réchauffe, plus longtemps que le règlement ne le permet.</li><li>À 19 h, la patrouille extérieure se concentre autour de la scène.</li><li>Appeler le central, c'est avouer l'échec et le laisser-aller. Et l'incendie du Nord a déjà attiré toutes les patrouilles indépendantes.</li></ul>
+    </div></details>
+    <details><summary><span class="kind k-mj">MJ</span>Horloges et enjeux</summary><div class="in">
+      <ul><li><b>Barrière du bouc Sud :</b> elle tient quelques tours, à toi de fixer le nombre selon l'élan de la table.</li><li><b>Mage de l'unité (Brekke) :</b> en astreinte hors site, prévenu par son veilleur. Il arrive en projection astrale au 2e tour (il observe, peut invoquer un esprit), physiquement au bout d'une dizaine de minutes. Dès qu'il est là, toute magie des PJ est vue et tout le monde est suspect.</li><li><b>Esprit de l'eau du dôme Sud :</b> il éteint le feu des Lutins tant qu'il lui reste des services (2). Allié involontaire des PJ.</li><li><b>Confusion :</b> les agents ne savent pas quels Pères Noël sont les bons. Les PJ doivent convaincre, ou se servir de KSAF.</li><li><b>Libérer le Mobmaster :</b> <span class="test">Électronique + Logique</span> ou <span class="test">Piratage + Logique</span> sur le module, ou la manière forte (Grumax).</li><li>Les Lutins ne veulent pas de morts non plus : une sortie sans sang est possible.</li></ul>
+    </div></details>
+    <details><summary><span class="kind k-sc">Script</span>Johnson au téléphone</summary><div class="in">
+      <p class="say">« Les portes sont bloquées ! L'écran affiche « maintenance en cours » ! Il y a des Pères Noël dehors. De mauvais Pères Noël ! »</p>
+      <p class="say">« Si j'appelle le central, on est finis. Tous. Vous êtes à deux minutes, s'il vous plaît. »</p>
+    </div></details>
+    <details><summary><span class="kind k-sc">Script</span>Les Lutins</summary><div class="in">
+      <p class="say">Mistletoe, au mégaphone : « Personne ne bouge, personne n'est blessé, et chaque enfant repart avec sa photo. »</p>
+      <p class="say">Krampus, à Grumax : « T'es un troll en costume d'elfe aussi ? … On a les mêmes problèmes, toi et moi. »</p>
+    </div></details>
+  </article>
+</div></section>
+
+<style>
+.pnj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 16px;align-items:start}
+.who{color:var(--soft);font-size:14.5px;font-weight:400;display:block}
+.sample{font-size:14px;color:var(--soft);margin-top:4px}
+</style>
+<section class="band" id="pnj"><div class="wrap">
+  <h2>PNJ</h2>
+  <p class="sample">Noms et profils inventés pour cette version. Les fiches complètes (20 PNJ, stats un cran au-dessus des profils du livre) sont dans l'onglet PNJ du site carte-anarchy, bouton « Lot ».</p>
+  <div class="pnj">
+    <details><summary>Johnson « Mason Kerr »<span class="who">Recrue Lone Star, unité Sud</span></summary><div class="in"><p>Sur-préparé, parle comme un manuel, terrifié de déraper. Veut le bonus et éviter la mauvaise mention. En cas d'échec, il disparaît sans payer.</p><p class="say">« J'ai fait une présentation. Vous voulez voir la présentation ? »</p></div></details>
+    <details><summary>Brenda Holm<span class="who">Manager HACo de l'équipe des PJ</span></summary><div class="in"><p>Épuisée mais enthousiaste, chronomètre au poignet, connaît chaque animateur par son prénom. Difficile à tromper, facile à attendrir.</p><p class="say">« Le sourire, c'est la sécurité ! Et la sécurité, c'est le sourire ! »</p></div></details>
+    <details><summary>Gunnar Lind<span class="who">Planning HACo</span></summary><div class="in"><p>Noyé sous les demandes, cède à la flatterie, au café ou à quelques nuyens. Son serveur de planning est protégé par un mot de passe collé sous le clavier.</p><p class="say">« Le Nord ? Tout le monde veut le Nord. Il y a le vin chaud au Nord. »</p></div></details>
+    <details><summary>Mistletoe<span class="who">Cheffe des Lutins, face</span></summary><div class="in"><p>Ex-actrice, charmeuse, très à l'aise en public. Règle d'or : pas de cadavres, ça fait mauvais effet à la tridéo.</p><p class="say">« On est dans le même métier, chéri. Juste pas dans le même marché. »</p></div></details>
+    <details><summary>Slush, Krampus, Givre<span class="who">Les autres Lutins</span></summary><div class="in"><ul><li><b>Slush</b>, decker ork nerveux : a posé le module au dépôt.</li><li><b>Krampus</b>, troll costaud et taciturne, miroir de Grumax.</li><li><b>Givre</b>, adepte élégante, se bat en costume de fée des neiges.</li></ul></div></details>
+    <details><summary>Dana Ruiz<span class="who">Recrue ambitieuse, unité Nord</span></summary><div class="in"><p>A engagé les Lutins. N'apparaît que si les PJ enquêtent. Elle accuse l'unité Sud de tricher… à raison.</p><p class="say">« Tricher ? Moi ? Je délègue. »</p></div></details>
+    <details><summary>Agent Pike<span class="who">Chef de patrouille, unité Nord</span></summary><div class="in"><p>Zélé, fouille tout, adore le règlement. Le premier à poursuivre les PJ après la mise à feu.</p></div></details>
+    <details><summary>Agente Nkem Okafor<span class="who">Mage de l'unité Nord, en astreinte</span></summary><div class="in"><p>Naine méthodique, fière de sa rune de Force 6. Avertie dès qu'on y touche ; arrive en projection astrale en un tour.</p><p class="say">« Quelqu'un a touché à mon mur. Je le sens d'ici. »</p></div></details>
+    <details><summary>Agent Hollis Brekke<span class="who">Mage de l'unité Sud, en astreinte</span></summary><div class="in"><p>Prudent et fatigué. En scène 4, son veilleur le prévient ; il arrive en astral au 2e tour.</p><p class="say">« Mon veilleur me dit qu'il y a trois Pères Noël de trop. »</p></div></details>
+    <details><summary>Lars Eide<span class="who">Technicien municipal, ignifuge</span></summary><div class="in"><p>Repasse l'ignifuge tous les trois jours vers 14 h. Son aura est autorisée dans les deux runes : une clé pour Daniel.</p><p class="say">« Ça brûle pas, ce truc-là. En théorie. »</p></div></details>
+    <details><summary>Tess Varga<span class="who">Journaliste KSAF, van-régie</span></summary><div class="in"><p>Veut sa grande histoire de Noël. Alliée possible en scène 4 : sa caméra peut prouver qui sont les mauvais Pères Noël.</p><p class="say">« Un Père Noël qui sauve un autre bouc ? Vous êtes en direct, souriez ! »</p></div></details>
+    <details><summary>Lilja<span class="who">Jeune elfe pickpocket</span></summary><div class="in"><p>Rapide, effrontée, connaît les marchés par cœur. Contact potentiel : elle a vu les Lutins répéter quelque chose de bizarre près du Mobmaster Sud.</p></div></details>
+  </div>
+</div></section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px}
+</style>
+<section class="band" id="lonestar"><div class="wrap">
+  <h2>Le dispositif Lone Star</h2>
+  <p class="lead">Par bouc, une unité de recrues en trois équipes qui se relaient 24 h/24. Les marchés ont en plus leurs propres patrouilles indépendantes.</p>
+  <div class="facts">
+    <div class="fact"><b>Une équipe</b>1 decker, 1 rigger et ses 3 drones, 6 agents en patrouilles de 2 ou 3.</div>
+    <div class="fact"><b>Routine</b>Une patrouille toujours dehors ; le reste se relaie au chaud dans le Mobmaster, qui sert de poste de commandement.</div>
+    <div class="fact"><b>Magie</b>Un mage par unité, en astreinte hors site : un veilleur, un esprit de l'eau, une rune de garde. Détails plus bas.</div>
+    <div class="fact"><b>Bouc</b>Ignifugé (repassé tous les 3 jours), plusieurs clôtures, rune de garde duale qui couvre toute la statue.</div>
+  </div>
+</div></section>
+
+<style>
+.astro{background:#151a33;color:#e6e9fb}
+.astro .lead{color:#b8bfe6}
+.astro details{background:#1d2346;border-color:#2e3768;color:#e6e9fb}
+.astro summary::after{border-color:#9aa3d6}
+.astro .test{color:#9fc4ff}
+.astro .k-mj{background:#3a3260;color:#ffd27a}
+.astro .k-ts{background:#22396a;color:#9fc4ff}
+.astro th,.astro td{border-color:#2e3768}
+.astro .sample{color:#9aa3d6}
+.dome{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.dome div{background:#1d2346;border:1px solid #2e3768;border-top:4px solid #8f7cff;border-radius:12px;padding:12px 14px}
+.dome b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;color:#fff}
+.dome span{font-size:15px;color:#c9cef0}
+</style>
+<section class="band astro" id="astral"><div class="wrap">
+  <h2>Forces astrales</h2>
+  <p class="lead">Vue de l'astral, la marina est une scène à part. Les deux boucs luisent comme des braises, chacun sous un dôme gris et compact. Un esprit d'eau tourne lentement dans chaque dôme, un veilleur minuscule flotte au-dessus des clôtures, et la foule brille d'excitation tout autour.</p>
+  <div class="dome">
+    <div><b>Rune de garde</b><span>Duale, dôme d'environ 12 m. Force 6 au Nord, 5 au Sud.</span></div>
+    <div><b>Esprit de l'eau</b><span>Dans chaque dôme. Supérieur au Nord (3 services), normal au Sud (2).</span></div>
+    <div><b>Veilleur</b><span>Un par mage, renouvelé toutes les 4 h environ. Il donne l'alarme et suit.</span></div>
+    <div><b>Champ magique</b><span>Faible, orienté « feu de fête ». Un point d'Anarchy pour un avantage.</span></div>
+  </div>
+
+  <details><summary><span class="kind k-mj">MJ</span>Les runes de garde (le mur astral)</summary><div class="in">
+    <p>Chaque mage a posé par rituel une rune de garde duale le 1er décembre : la forme rituelle d'une barrière, plus puissante et durable (elle tient jusqu'aux Rois). Quatre bornes gravées au pied des clôtures l'ancrent. Le dôme englobe toute la statue, cornes comprises : rien ne dépasse.</p>
+    <ul>
+      <li><b>Duale :</b> elle bloque les corps, les objets lancés, les flammes et les drones comme les formes astrales, les esprits, les sorts maintenus et les focus actifs.</li>
+      <li><b>Auras autorisées :</b> le mage qui l'a créée, le chef de l'unité, et Lars Eide, le technicien municipal qui repasse l'ignifuge les 10, 13 et 16 décembre vers 14 h.</li>
+    </ul>
+    <div class="scroll"><table class="stack"><thead><tr><th>Approche</th><th>Règle (p. 196)</th><th>Conséquence</th></tr></thead><tbody>
+      <tr><td>Briser physiquement</td><td><span class="test">Combat rapproché ou Armes à distance + Agilité</span>, seuil = Force</td><td>Le mage sait que sa rune est attaquée, même si elle résiste</td></tr>
+      <tr><td>Briser astralement</td><td><span class="test">Combat rapproché (combat astral) + Volonté</span>, seuil = Force</td><td>Idem</td></tr>
+      <tr><td>Briser par sort</td><td><span class="test">Sorcellerie (sorts de combat) + Volonté</span>, seuil = Force ; une barrière duale est sensible à tous les sorts de combat</td><td>Idem</td></tr>
+      <tr><td>Sort au travers</td><td>Plus de succès que la Force : la barrière est brisée et le sort s'applique pleinement</td><td>Le mage est averti. Idéal pour un sort d'Ignition (la paille brûle en 2 tours)</td></tr>
+      <tr><td>Tromper</td><td>Observer une narration l'aura de la rune ou d'une personne autorisée (Lars !), puis <span class="test">Influence (imposture) + Volonté</span>, seuil = Force. Chaque succès net fait passer une forme de plus</td><td>Rune intacte. Le mage n'est averti qu'en cas d'échec</td></tr>
+      <tr><td>Traverser sans briser</td><td>Volonté seule contre la Force si on n'essaie pas de la briser</td><td>Personnage incapacité, esprit détruit, sort dissipé, focus désactivé</td></tr>
+    </tbody></table></div>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>L'esprit de l'eau gardien</summary><div class="in">
+    <p>Un esprit ne peut pas franchir la rune : chaque mage invoque donc le sien à l'intérieur du dôme, chaque matin vers 8 h 15, juste après le départ de celui de la veille (un esprit reste jusqu'à ce qu'un lever et un coucher de soleil soient passés). Son ordre : « éteins tout feu sur le bouc, ne blesse personne ».</p>
+    <ul>
+      <li><b>Nord :</b> esprit supérieur d'Okafor, 3 services. <b>Sud :</b> esprit normal de Brekke, 2 services.</li>
+      <li>Chaque extinction ou usage de pouvoir coûte un service. Quand il n'en a plus, il repart.</li>
+      <li><b>L'user :</b> provoquer dans la journée de petits départs de feu « accidentels » (un feu de Bengale qui tombe, un mégot) lui fait brûler ses services avant 19 h.</li>
+      <li><b>Le bannir :</b> test opposé de <span class="test">Conjuration (bannissement) + attribut</span> contre <span class="test">Conjuration (esprits de l'eau) + attribut</span> du mage ; chaque succès net retire un service. Le mage est averti.</li>
+      <li><b>Le combattre :</b> immunité aux armes normales, combativité extrême. Mauvaise idée devant les caméras.</li>
+    </ul>
+    <p>Fiches complètes dans le lot de PNJ du site carte-anarchy.</p>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Les veilleurs</summary><div class="in">
+    <p>Un mage ne peut avoir qu'un veilleur à la fois, et un veilleur ne dure que quelques heures. Chaque unité a donc un seul veilleur au-dessus de son bouc, renouvelé par le mage d'astreinte depuis chez lui, vers 2 h 30, 6 h 30, 10 h 30, 14 h 30, 18 h 30 et 22 h 30.</p>
+    <ul>
+      <li>Insignifiant, il passe facilement inaperçu : <span class="test">Perception (astrale) + Logique</span> pour le repérer.</li>
+      <li>Il ne combat pas : il avertit son invocateur par lien télépathique, puis suit les intrus.</li>
+      <li>Il prend les consignes au pied de la lettre. « Signale toute magie près du bouc » : il signalera aussi le cracheur de feu d'un marchand.</li>
+      <li>Chaque relève laisse quelques minutes sans veilleur. Celle de 18 h 30 tombe juste avant le spectacle.</li>
+      <li>Le bannir ou le détruire avertit le mage. Caractéristiques p. 262.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Le champ magique de la marina</summary><div class="in">
+    <p>Depuis des années, le bouc brûle chaque décembre, et des milliers de gens le regardent en espérant le voir flamber. L'astral autour des statues s'est légèrement teinté : un champ faible orienté « feu de fête ». Pour un Éveillé, la paille luit comme une braise.</p>
+    <ul>
+      <li>Champ faible (p. 193) : pas d'effet mécanique, mais un point d'Anarchy donne un avantage aux actions magiques qui vont dans son sens (sorts de feu, Ignition, illusions festives).</li>
+      <li>La neige, la pluie et l'esprit de l'eau ne profitent de rien. Les runes de la Lone Star vont à contre-courant : un détail que Daniel peut sentir.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-mj">MJ</span>Signatures astrales et enquête après coup</summary><div class="in">
+    <p>Tout sort, invocation ou pouvoir laisse une signature astrale pendant quelques heures. Après l'incendie, Okafor examine la scène.</p>
+    <ul>
+      <li><span class="test">Perception (astrale) + Logique</span> : 4 succès pour repérer la signature, 6 pour identifier le sort et la relier à l'aura du lanceur (p. 172).</li>
+      <li>Effacer une signature demande quelques minutes : impossible pendant la fuite. À prévoir en planification ou à justifier par flashback.</li>
+      <li>Un mage ne peut pas lancer de sort à travers une caméra ou un drone : les flux de KSAF ne servent à rien pour cibler.</li>
+    </ul>
+  </div></details>
+
+  <details><summary><span class="kind k-ts">Tests</span>Pistes pour Daniel Boomer</summary><div class="in">
+    <ul>
+      <li>Repérer la rune, l'esprit et le veilleur pendant les animations : <span class="test">Perception (astrale) + Logique</span>, 3 succès pour identifier un esprit ou un sort.</li>
+      <li>Étudier l'aura de Lars Eide le 16 à 14 h, puis tromper la rune à 19 h.</li>
+      <li>Brûler le bouc à distance avec un sort lancé à travers la rune : spectaculaire, mais Okafor le sait aussitôt.</li>
+      <li>Bannir l'esprit Nord pendant le spectacle, ou l'user dans l'après-midi avec des feux « accidentels ».</li>
+      <li>Être au bon endroit pendant la relève du veilleur de 18 h 30.</li>
+    </ul>
+  </div></details>
+  <p class="sample">Forces des runes, horaires et services fixés pour cette version, d'après les règles de magie du livre de base.</p>
+</div></section>
+
+<section class="band" id="complications" style="background:color-mix(in srgb,var(--blue) 5%,var(--bg))"><div class="wrap">
+  <h2>Complications</h2>
+  <details open><summary><span class="kind k-mj">MJ</span>À piocher quand la réserve de menace le permet</summary><div class="in">
+    <ul>
+      <li>Tempête de neige : le spectacle du 16 est annulé, tout est repoussé d'un jour.</li>
+      <li>Pluie verglaçante pendant la fuite.</li>
+      <li>Le clip Horizon passe en boucle : un PJ est reconnu dans la rue, même sans costume.</li>
+      <li>Brenda débarque au mauvais moment avec du chocolat chaud pour toute l'équipe.</li>
+      <li>Un drone de livraison percute la scène en plein numéro.</li>
+      <li>Un vrai inspecteur Ares passe au dépôt la même nuit.</li>
+      <li>Le canon gélifié du Mobmaster Nord asperge Agent Pike.</li>
+    </ul>
+  </div></details>
+</div></section>
+
+<section class="band" id="epilogue"><div class="wrap">
+  <h2>Épilogue et paiement</h2>
+  <div class="split">
+    <div>
+      <h3>Nord brûlé, Sud sauvé</h3>
+      <p>L'unité de Johnson gagne et verse la prime promise (40 000¥ proposés, voir la paie au briefing). Les SIN données à la HACo sont grillées : à remplacer.</p>
+      <h3 style="margin-top:14px">Échec</h3>
+      <p>Johnson n'a pas de quoi payer et disparaît. Ses messages restent sans réponse.</p>
+    </div>
+    <div>
+      <h3>Si ça a dérapé</h3>
+      <p>Des morts ou un scandale en direct sur KSAF : la mairie fait démonter les boucs encore debout et lance une chasse aux responsables avant le réveillon. Les PJ se mettent au vert jusqu'à Noël.</p>
+      <h3 style="margin-top:14px">Retombées possibles</h3>
+      <p>Lilja ou Tess Varga en nouveaux contacts ; les Lutins comme rivaux récurrents ; Dana Ruiz qui garde rancune.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pine);color:#fff;display:flex;justify-content:center;gap:clamp(10px,4vw,40px);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+.ctr{display:flex;align-items:center;gap:8px}
+.ctr span{font-size:14px;color:#cfe0d8}
+.ctr output{font-family:"Barlow Condensed",sans-serif;font-size:28px;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.ctr button{width:44px;height:44px;border-radius:10px;border:1px solid #3a5f54;background:#173a31;color:#fff;font-size:22px;line-height:1}
+.ctr button:focus-visible{outline:3px solid #f0b84a}
+</style>
+<div class="bar" role="group" aria-label="Réserves">
+  <div class="ctr"><span>Planification</span><button data-c="plan" data-d="-1" aria-label="Retirer un point de planification">−</button><output id="plan">0</output><button data-c="plan" data-d="1" aria-label="Ajouter un point de planification">+</button></div>
+  <div class="ctr"><span>Menace</span><button data-c="men" data-d="-1" aria-label="Retirer un point de menace">−</button><output id="men">0</output><button data-c="men" data-d="1" aria-label="Ajouter un point de menace">+</button></div>
+</div>
+
+<script>
+{
+  document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))});
+  const K='noel-illumine-v1';
+  let st={};
+  try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){st={}}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+
+  const g=document.getElementById('flakes');
+  let s=42;const r=()=>(s=s*16807%2147483647)/2147483647;
+  let f='';for(let i=0;i<90;i++)f+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*290).toFixed(0)}" r="${(1+r()*2.2).toFixed(1)}"/>`;
+  g.innerHTML=f;
+
+  document.querySelectorAll('.steps').forEach(ol=>{
+    const k=ol.dataset.k;
+    ol.querySelectorAll('input').forEach((c,i)=>{
+      c.checked=!!(st[k]&&st[k][i]);
+      c.addEventListener('change',()=>{st[k]=st[k]||{};st[k][i]=c.checked;save()});
+    });
+  });
+  document.getElementById('resetSteps').addEventListener('click',()=>{
+    document.querySelectorAll('.steps input').forEach(c=>c.checked=false);
+    delete st.s1;delete st.s2;save();
+  });
+
+  const show=()=>{for(const id of ['plan','men'])document.getElementById(id).textContent=st[id]||0};
+  document.querySelectorAll('.ctr button').forEach(b=>b.addEventListener('click',()=>{
+    const c=b.dataset.c;st[c]=Math.max(0,(st[c]||0)+Number(b.dataset.d));save();show();
+  }));
+  show();
+
+  const all=v=>document.querySelectorAll('#scenes details').forEach(d=>d.open=v);
+  document.getElementById('openAll').addEventListener('click',()=>all(true));
+  document.getElementById('closeAll').addEventListener('click',()=>all(false));
+}
+</script>
+</body>
+</html>

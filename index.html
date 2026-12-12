@@ -256,7 +256,7 @@ textarea.in{resize:vertical;line-height:1.45}
 
 <section class="panel" id="p-pnj" hidden>
   <div class="pin-wrap">
-    <div id="pnjTop" class="toprow"><input type="search" id="pnjQ" class="in" placeholder="Chercher un PNJ…" aria-label="Chercher un PNJ"><button class="b" id="tplNpc" type="button">📚 Modèle</button><button class="b pri" id="addNpc" type="button">＋ PNJ</button></div>
+    <div id="pnjTop" class="toprow"><input type="search" id="pnjQ" class="in" placeholder="Chercher un PNJ…" aria-label="Chercher un PNJ"><button class="b" id="tplNpc" type="button">📚 Modèle</button><button class="b" id="lotNpc" type="button">📦 Lot</button><button class="b pri" id="addNpc" type="button">＋ PNJ</button></div>
     <div id="pnjList" class="npcs"></div>
     <div id="pnjSheet" hidden></div>
   </div>
@@ -296,6 +296,13 @@ textarea.in{resize:vertical;line-height:1.45}
     <div id="dFeed" class="feed"></div>
   </div>
 </section>
+
+<dialog id="dLot" class="wide">
+  <h2>Importer un lot de PNJ</h2>
+  <p class="mute small">Les PNJ d'une mission, prêts à jouer. Ils arrivent en secret (sauf ceux que les PJ rencontrent ouvertement). Un PNJ qui porte déjà le même nom n'est pas réimporté.</p>
+  <div id="lotList" class="tpls"></div>
+  <div class="acts"><button class="b" id="lotCancel" type="button">Fermer</button></div>
+</dialog>
 
 <dialog id="dTpl" class="wide">
   <h2>PNJ à partir d'un modèle</h2>

@@ -506,3 +506,51 @@ $("tplOk").onclick = async () => {
 };
 function syncTplBtn() { $("tplNpc").hidden = !isGM(); }
 window.addEventListener("hub:gm", syncTplBtn); syncTplBtn();
+
+/* =====================================================================
+   LOTS DE PNJ PAR MISSION (fichiers missions/*-pnj.json listés dans missions/lots.json)
+   ===================================================================== */
+const NPC_KEYS = ["name", "role", "meta", "F", "A", "V", "L", "C", "AN", "ESS", "armor", "prot", "combat", "skills", "atouts", "weapons", "gear", "keywords", "behaviors", "quotes", "pub", "gm", "secret"];
+function cleanNpc(n) {
+  const o = {};
+  for (const k of NPC_KEYS) {
+    const v = n[k];
+    if (typeof v === "string") o[k] = v.slice(0, 4000);
+    else if (typeof v === "number" && Number.isFinite(v)) o[k] = v;
+    else if (typeof v === "boolean") o[k] = v;
+  }
+  if (!o.name) o.name = "Sans nom";
+  if (o.secret === undefined) o.secret = true;
+  if (!COMBAT.includes(o.combat || "")) o.combat = "";
+  return o;
+}
+async function renderLots() {
+  const box = $("lotList");
+  box.replaceChildren(h("p", { class: "mute" }, "Chargement…"));
+  let lots = [];
+  try { lots = await (await fetch("missions/lots.json", { cache: "no-store" })).json(); } catch { lots = []; }
+  const have = new Set(Object.values(data.npcs || {}).map((n) => (n.name || "").trim().toLowerCase()));
+  box.replaceChildren(...(lots.length ? lots.map((l) => {
+    const btn = h("button", { type: "button", class: "tpl" }, h("b", {}, l.title || l.file), h("small", {}, (l.count || "?") + " PNJ"));
+    btn.onclick = async () => {
+      if (btn.disabled) return; btn.disabled = true;
+      try {
+        const pack = await (await fetch(l.file, { cache: "no-store" })).json();
+        let added = 0, skipped = 0;
+        for (const raw of pack.npcs || []) {
+          const n = cleanNpc(raw);
+          if (have.has(n.name.trim().toLowerCase())) { skipped++; continue; }
+          await be.set("hub/npcs/" + newId(), { ...n, c: Date.now() });
+          have.add(n.name.trim().toLowerCase()); added++;
+        }
+        toast(added + " PNJ importés" + (skipped ? ", " + skipped + " déjà présents" : ""));
+        $("dLot").close();
+      } catch (err) { console.error(err); toast("Lot illisible"); btn.disabled = false; }
+    };
+    return btn;
+  }) : [h("p", { class: "mute" }, "Aucun lot disponible.")]));
+}
+$("lotNpc").onclick = () => { if (!isGM()) return; $("dLot").showModal(); renderLots(); };
+$("lotCancel").onclick = () => $("dLot").close();
+function syncLotBtn() { $("lotNpc").hidden = !isGM(); }
+window.addEventListener("hub:gm", syncLotBtn); syncLotBtn();
