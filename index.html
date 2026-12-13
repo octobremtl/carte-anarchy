@@ -181,6 +181,8 @@ textarea.in{resize:vertical;line-height:1.45}
   <input type="text" id="nName" maxlength="40">
   <label for="nImg">Image de la carte</label>
   <input type="file" id="nImg" accept="image/*">
+  <label for="nUrl">… ou adresse web de l'image</label>
+  <input type="text" id="nUrl" inputmode="url" placeholder="https://…/carte.jpg" autocomplete="off">
   <label class="chk"><input type="checkbox" id="nPJ"> Reprendre les jetons des joueurs</label>
   <label class="chk"><input type="checkbox" id="nShow"> Montrer tout de suite aux joueurs</label>
   <div class="acts"><button class="b" id="nCancel">Annuler</button><button class="b pri" id="nOk">Créer</button></div>
@@ -240,6 +242,13 @@ textarea.in{resize:vertical;line-height:1.45}
   <div class="acts"><button class="b" id="gCancel">Annuler</button><button class="b pri" id="gOk">Entrer</button></div>
 </dialog>
 
+<dialog id="dImg">
+  <h2>Changer l'image</h2>
+  <button class="b" id="rFile" type="button" style="width:100%">Choisir un fichier…</button>
+  <label for="rUrl">… ou adresse web de l'image</label>
+  <input type="text" id="rUrl" inputmode="url" placeholder="https://…/carte.jpg" autocomplete="off">
+  <div class="acts"><button class="b" id="rCancel" type="button">Annuler</button><button class="b pri" id="rOk" type="button">Utiliser l'adresse</button></div>
+</dialog>
 <input type="file" id="fMap" accept="image/*" hidden>
 <input type="file" id="fTok" accept="image/*" hidden>
 <div id="toast"></div>
@@ -331,7 +340,7 @@ textarea.in{resize:vertical;line-height:1.45}
   <iframe id="runsFrame" title="Babillard des runs"></iframe>
 </section>
 
-<script type="module" src="app.js?v=8"></script>
-<script type="module" src="hub.js?v=14"></script>
+<script type="module" src="app.js?v=15"></script>
+<script type="module" src="hub.js?v=15"></script>
 </body>
 </html>

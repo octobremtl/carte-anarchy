@@ -1,4 +1,4 @@
-import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=8";
+import { firebaseConfig, GM_PIN, DEFAULT_ROOM } from "./config.js?v=15";
 
 const $ = (id) => document.getElementById(id);
 const room = (location.hash.slice(1).replace(/[^a-zA-Z0-9_-]/g, "") || DEFAULT_ROOM);
@@ -102,6 +102,24 @@ async function shrinkMap(file) {
   while (data.length > 1_800_000 && q > 0.4) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
   return { data, w, h };
 }
+// Carte à partir d'une adresse web : on tente d'en faire une copie (si le site l'autorise),
+// sinon on garde le lien direct vers l'image (elle reste hébergée sur l'autre site).
+async function mapFromUrl(url) {
+  url = (url || "").trim();
+  if (!/^https:\/\/\S+$/i.test(url)) throw new Error("Adresse invalide (elle doit commencer par https://)");
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (r.ok) {
+      const b = await r.blob();
+      if (b.type.startsWith("image/")) return { ...(await shrinkMap(b)), src: url };
+    }
+  } catch {}
+  const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("pas une image")); i.src = url; });
+  if (!im.naturalWidth) throw new Error("pas une image");
+  const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+  return { url, w: Math.round(im.naturalWidth * k), h: Math.round(im.naturalHeight * k) };
+}
+const URL_HELP = "Cette adresse n'est pas une image. Sur la page, appuie longuement sur la carte et choisis « Copier l'adresse de l'image ».";
 async function shrinkToken(file) {
   const im = await loadImg(file);
   const s = Math.min(im.naturalWidth, im.naturalHeight), N = 128;
@@ -123,7 +141,7 @@ function switchTo(id) {
   for (const k of Object.keys(els)) { els[k].remove(); delete els[k]; }
   mapImg.dataset.v = "";
   if (id) {
-    unsubMap = be.on("maps/" + id, (m) => { mapData = m && m.data ? m : null; composeMap(); });
+    unsubMap = be.on("maps/" + id, (m) => { mapData = m && (m.data || (typeof m.url === "string" && m.url.startsWith("https://"))) ? m : null; composeMap(); });
     unsubTok = be.on("stokens/" + id, (t) => { tokens = t || {}; if (map) renderTokens(); if (sel) openSheet(sel); });
   }
   composeMap();
@@ -190,10 +208,11 @@ function renderMap() {
     $("emptyD").textContent = viewId ? "" : (isGM ? "Ouvre le gestionnaire de scènes (🎬) pour en créer une." : "Le MJ n'a pas encore montré de scène.");
     return;
   }
-  const v = viewId + map.data.length + map.data.slice(-40);
+  const src = map.data || map.url;
+  const v = viewId + (map.data ? map.data.length + map.data.slice(-40) : map.url);
   if (mapImg.dataset.v !== v) {
     mapImg.dataset.v = v;
-    mapImg.src = map.data; mapImg.width = map.w; mapImg.height = map.h;
+    mapImg.src = src; mapImg.width = map.w; mapImg.height = map.h;
     world.style.width = map.w + "px"; world.style.height = map.h + "px";
     fit();
   }
@@ -286,7 +305,7 @@ function renderSceneList() {
     const acts = document.createElement("div"); acts.className = "row";
     if (id !== viewId) acts.append(btn("Ouvrir", "", () => { gmView = id === active ? null : id; computeView(); $("dScenes").close(); }));
     if (id !== active) acts.append(btn("Montrer aux joueurs", "pri", async () => { await showToPlayers(id); computeView(); $("dScenes").close(); }));
-    acts.append(btn("Changer l'image", "", () => { replaceFor = id; $("fMap").click(); }));
+    acts.append(btn("Changer l'image", "", () => { replaceFor = id; $("rUrl").value = ""; $("dImg").showModal(); }));
     acts.append(btn("Dupliquer", "", () => duplicateScene(id)));
     if (id !== active) acts.append(btn("Supprimer", "danger", (b) => confirmTap(b, "Supprimer", () => deleteScene(id))));
     li.append(head, acts); list.append(li);
@@ -305,6 +324,18 @@ async function duplicateScene(id) {
   await be.set("scenes/" + nid, { ...s, name: (s.name || "Scène") + " (copie)", created: Date.now() });
   toast("Scène dupliquée");
 }
+$("rFile").onclick = () => { $("dImg").close(); $("fMap").click(); };
+$("rCancel").onclick = () => { $("dImg").close(); replaceFor = null; };
+$("rOk").onclick = async () => {
+  const id = replaceFor; if (!id) return;
+  $("rOk").disabled = true; toast("Chargement de l'image…", 15000);
+  try {
+    const m = await mapFromUrl($("rUrl").value);
+    await be.set("maps/" + id, m); $("dImg").close(); replaceFor = null;
+    toast(m.data ? "Image remplacée" : "Image remplacée (lien direct vers l'autre site)");
+  } catch (err) { toast(/pas une image/.test(err.message) ? URL_HELP : err.message, 6000); }
+  $("rOk").disabled = false;
+};
 $("fMap").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; const id = replaceFor; replaceFor = null;
   if (!f || !id) return;
@@ -316,16 +347,19 @@ $("fMap").onchange = async (e) => {
 // Nouvelle scène
 $("scNew").onclick = () => {
   $("nName").value = "Scène " + (Object.keys(scenes).length + 1);
-  $("nImg").value = ""; $("nPJ").checked = true; $("nShow").checked = !active;
+  $("nImg").value = ""; $("nUrl").value = ""; $("nPJ").checked = true; $("nShow").checked = !active;
   $("dNew").showModal();
 };
 $("nCancel").onclick = () => $("dNew").close();
 $("nOk").onclick = async () => {
-  const f = $("nImg").files[0];
-  if (!f) return toast("Choisis une image de carte");
+  const f = $("nImg").files[0], u = $("nUrl").value.trim();
+  if (!f && !u) return toast("Choisis une image ou colle l'adresse d'une image");
   $("nOk").disabled = true; toast("Préparation de la carte…", 15000);
   try {
-    const m = await shrinkMap(f), id = newId();
+    let m;
+    try { m = f ? await shrinkMap(f) : await mapFromUrl(u); }
+    catch (err) { $("nOk").disabled = false; return toast(/pas une image/.test(err.message) ? URL_HELP : err.message, 6000); }
+    const id = newId();
     await be.set("maps/" + id, m);
     // Reprendre les jetons PJ de la scène ouverte, en rang au centre
     if ($("nPJ").checked && viewId) {
