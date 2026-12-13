@@ -348,7 +348,11 @@ textarea.in{resize:vertical;line-height:1.45}
   <iframe id="runsFrame" title="Babillard des runs"></iframe>
 </section>
 
-<script type="module" src="app.js?v=16"></script>
-<script type="module" src="hub.js?v=18"></script>
+<script>
+/* Affiche toute erreur de chargement, pour pouvoir la diagnostiquer */
+addEventListener("error",function(e){var t=document.getElementById("toast");if(!t)return;t.textContent="Erreur : "+(e.message||"script")+(e.filename?" ("+e.filename.split("/").pop()+":"+e.lineno+")":"");t.style.display="block";});
+</script>
+<script type="module" src="app.js?v=19"></script>
+<script type="module" src="hub.js?v=19"></script>
 </body>
 </html>
