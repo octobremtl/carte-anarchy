@@ -180,6 +180,33 @@ body{overflow-x:clip;font:16px/1.55 Nunito,system-ui,sans-serif}
 @keyframes twinkle{0%{opacity:1;filter:brightness(1.25)}100%{opacity:.25;filter:brightness(.6)}}
 .tag.x{color:#ffd166;font-weight:600}
 .post.xmas h2{color:#fff}
+
+/* Cadre ZIC : mémo clinique, vert pharma */
+.zwrap{border:2px solid #0a8f84;border-radius:16px;margin-bottom:18px;background:#f3fbfa;box-shadow:0 0 0 4px #0a8f8422,0 10px 30px #0a8f8433;overflow:hidden}
+.zbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(90deg,#065f58,#0a8f84);color:#fff;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.zlogo{font:700 20px/1 "Chakra Petch",sans-serif;letter-spacing:.04em;flex:none;white-space:nowrap}
+.zbar .zs{min-width:0;line-height:1.2}
+@media(max-width:480px){.ecg{width:64px}}
+.zlogo b{color:#a8f5ea;margin:0 2px}
+.ecg{margin-left:auto;width:120px;height:22px;flex:none}
+.ecg polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ecg .base{stroke:#ffffff55}
+.ecg .pulse{stroke:#a8f5ea;stroke-dasharray:30 170;stroke-dashoffset:30;animation:ecg 2.6s linear infinite}
+@keyframes ecg{to{stroke-dashoffset:-170}}
+.post.zic{--pan:#f3fbfa;--ink:#10302e;--dim:#47665f;--acc:#066f66;--line:#bcdcd8;--hot:#c4162a;border:0;border-radius:0;margin:0;box-shadow:none;background:var(--pan);color:var(--ink)}
+.post.zic .rep:hover,.post.zic .rep:focus-visible{background:var(--acc);color:#fff}
+.tag.z{color:var(--acc);font-weight:700}
+/* Cadre indépendant : papier collé au ruban adhésif */
+.iwrap{position:relative;margin:26px 4px 24px;transform:rotate(var(--rot,0deg));filter:drop-shadow(0 8px 14px #0008)}
+.iwrap .tape{position:absolute;top:-10px;width:76px;height:22px;background:#d9d3c2d9;box-shadow:0 1px 3px #0005;z-index:2}
+.iwrap .t1{left:18px;transform:rotate(-7deg)}
+.iwrap .t2{right:18px;transform:rotate(6deg)}
+.istrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 18px 0;background:#ffe9a6;border-radius:6px 6px 0 0;color:#2a1a0c}
+.stamp{font:700 13px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#a3141f;border:2px solid #a3141f;border-radius:4px;padding:2px 8px;transform:rotate(-3deg)}
+.istrip .il{font:13px "IBM Plex Mono",monospace;color:#5b4a2e}
+.post.ind{--pan:#ffe9a6;--ink:#2a1a0c;--dim:#5b4a2e;--acc:#8a1c1c;--line:#d9c27a;--hot:#a3141f;border:0;border-radius:0 0 6px 6px;margin:0;background:var(--pan);color:var(--ink)}
+.post.ind .rep:hover,.post.ind .rep:focus-visible{background:var(--acc);color:#fff}
+.tag.i{color:var(--acc);font-weight:700}
 </style>
     <div id="list"></div>
 <style>
@@ -239,32 +266,32 @@ cm:[["Velours","Nous avons déjà engagé un decker pour remonter la piste. Nous
 ad:"Entreprise ambitieuse en forte expansion recherche des équipes indépendantes pour des missions d’évaluation rémunérées. Les candidats qui se sont distingués récemment dans la métroplexe seront contactés en priorité. Discrétion, efficacité et loyauté seront récompensées.",
 cm:[["Patchwork","« Contactés en priorité ». Ils savent déjà qui vous êtes, c’est ce que ça veut dire."],["Old_Moss","Mon neveu a passé leur « entrevue ». Il est revenu avec un salaire, une assurance et un regard que je ne lui connaissais pas."],["Ghost_of_Renton","Travailler pour eux, c’est un contrat. Travailler en dessous d’eux, c’est une occasion. Je dis ça comme ça."]]},
 /* ---------- SEATTLE & environs ---------- */
-{z:"sea",c:"Courrier / transport",t:"Escorte de convoi médical",lieu:"Redmond Barrens",paie:"Modeste, mais une doc de rue vous devra une faveur",heat:2,by:"Doc_Ventura",age:"il y a 3 j",
+{z:"sea",c:"Courrier / transport",off:1,t:"Escorte de convoi médical",lieu:"Redmond Barrens",paie:"Modeste, mais une doc de rue vous devra une faveur",heat:2,by:"Doc_Ventura",age:"il y a 3 j",
 ad:"Je déplace une cargaison de médicaments (expirés, mais efficaces) d’un entrepôt de Touristville à ma clinique. Deux véhicules, une nuit, quatre carrefours où les gangs se servent d’habitude. J’ai besoin de gens calmes et bien armés.",
 cm:[["Redmond_Rat","Ventura a recousu la moitié des runners de la ville. Ça vaut plus que des nuyens."],["Bleach","Les Halloweeners sont nerveux ces jours-ci. Évitez leur territoire, ou passez vite."]]},
 {z:"sea",c:"Récupération",t:"Rapatriement d’un masque cérémoniel",lieu:"Bellevue → Conseil Salish-Shidhe",paie:"Correcte, en partie en troc et en faveurs",heat:3,by:"Cèdre_Rouge",age:"il y a 4 j",
 ad:"Un masque de notre nation a été volé lors d’une cérémonie et revendu à un collectionneur de Bellevue. Nous voulons le récupérer et le ramener sur nos terres, sans blesser personne qui ne le mérite pas. Une personne de notre conseil accompagnera l’équipe.",
 cm:[["Old_Moss","Le collectionneur a sa propre sécurité, dont un mage. Et le masque n’aime peut-être pas être déplacé par des inconnus."],["Trapline","Passer la frontière salish avec un objet sacré sans papiers, c’est simple si vous êtes accompagnés. Sans ça, les rangers vous trouveront avant les esprits."],["Cèdre_Rouge","Ceux qui nous aident ne sont pas oubliés. Les portes de nos terres leur seront ouvertes."]]},
-{z:"sea",c:"Courrier / transport",t:"Traversée de nuit sur le Sound",lieu:"Port de Seattle → péninsule Olympique",paie:"Bonne, à la livraison",heat:3,by:"Haddock",age:"il y a 5 j",
+{z:"sea",c:"Courrier / transport",off:1,t:"Traversée de nuit sur le Sound",lieu:"Port de Seattle → péninsule Olympique",paie:"Bonne, à la livraison",heat:3,by:"Haddock",age:"il y a 5 j",
 ad:"Cargaison scellée à transporter par bateau du port jusqu’à une crique en territoire Salish-Shidhe. Le bateau est fourni, pas le pilote. On ne regarde pas dans la caisse.",
 cm:[["Tacoma_Rust","Les patrouilles maritimes ont doublé depuis une semaine. Il se passe quelque chose au port, et pas seulement chez vous."],["Trapline","Côté salish, la crique est surveillée par un clan qui n’aime pas les surprises. Prévenez-les, ou payez le péage."],["Haddock","Le péage est compris dans la paie. Je ne suis pas un monstre."]]},
-{z:"sea",c:"Données",t:"Preuves d’essais clandestins",lieu:"Puyallup Barrens",paie:"Faible, mais pour la bonne cause",heat:3,by:"Ombre_Claire",age:"il y a 6 j",
+{z:"sea",c:"Données",off:1,t:"Preuves d’essais clandestins",lieu:"Puyallup Barrens",paie:"Faible, mais pour la bonne cause",heat:3,by:"Ombre_Claire",age:"il y a 6 j",
 ad:"Une petite clinique de Puyallup offre des implants gratuits aux squatteurs. Ceux qui les reçoivent disparaissent ou reviennent changés. Je veux des données : dossiers, vidéos, noms des commanditaires. Je publierai tout.",
 cm:[["Grid_Ghoul","L’hôte de la clinique est minuscule mais relié à un serveur beaucoup plus gros. Trop gros pour une clinique de quartier."],["Bleach","Quand une clinique gratuite a des gardes mieux équipés que la police, ce n’est pas une clinique."]]},
 /* ---------- INTERNATIONAL ---------- */
 {z:"monde",c:"Protection",t:"Ange gardien pour banquière en goguette",lieu:"Londres",paie:"Élevée, payée par un tiers",heat:4,by:"(anonyme)",age:"il y a 1 sem.",
 ad:"Une haute cadre de la finance de Francfort sera à Londres dans deux semaines. Quelqu’un a mis un contrat sur sa tête. Nous cherchons une équipe pour la garder en vie à son insu, si possible.",
 cm:[["FrankfurterWurst","Lina Dietrich, de Hildebrandt-Kleinfort-Bernal. Elle vit à Francfort et ne passe à Londres que quelques jours."],["WyrmHub","Elle défend à fond l’accord avec Cap-Atos. Celedyr n’a pas digéré que HKB écarte Transys Neuronet. Je parierais sur lui."],["LessHiddenBlades","On dit que Chimera, l’agence d’assassins, a pris le contrat. Et qu’ils ont peut-être une taupe dans sa sécurité."],["FroggiesWatcher","Je vois plutôt Cap-Atos derrière. Son voyage sert à évaluer l’accord : sans elle, le projet s’effondre."],["HKBPeopleMagazine","Bonne chance pour la cacher : près de deux mètres, musclée, cheveux blonds courts, nanotatouages partout. Et elle sème ses gardes pour aller en boîte."],["Korléo","Sa première nuit, elle ira acheter du Long Haul dans un quartier louche. La Triade Silent Reeds prépare un « colis VIP » pour quelqu’un comme elle."]]},
-{z:"monde",c:"Protection",t:"Sécurité de périmètre, discrétion absolue",lieu:"Chiba",paie:"Anormalement haute",heat:4,by:"(anonyme)",age:"il y a 1 sem.",
+{z:"monde",c:"Protection",off:1,t:"Sécurité de périmètre, discrétion absolue",lieu:"Chiba",paie:"Anormalement haute",heat:4,by:"(anonyme)",age:"il y a 1 sem.",
 ad:"Recherche personnes disciplinées pour sécuriser un atout mobile et magiquement actif dans la région de Chiba. Transport non fourni. Discrétion obligatoire.",
 cm:[["Shadowman","Une paie pareille, c’est que l’environnement est mortel, non ?"],["Mihoshi Oni","L’atout va traverser un territoire yakuza pour des recherches sur le mana. C’est hors registres : le genre de boulot où trop de questions vous tuent."],["Winterhawk","C’est une géomancienne corpo, probablement de Wuxing vu l’accent. Logée dans une suite de PacRim Bank à Funabashi. Projet secret, d’où l’absence de leur propre sécurité."]]},
-{z:"monde",c:"Protection",t:"Sous menace de raclée",lieu:"Londres (Kennington)",paie:"Correcte, en scrip corpo",heat:2,by:"(anonyme)",age:"il y a 1 sem.",
+{z:"monde",c:"Protection",off:1,t:"Sous menace de raclée",lieu:"Londres (Kennington)",paie:"Correcte, en scrip corpo",heat:2,by:"(anonyme)",age:"il y a 1 sem.",
 ad:"Client menacé, besoin de protection immédiate. Sécurité discrète mais compétente, quarts de douze heures. Paiement en scrip corporatif.",
 cm:[["Anne of Black Gables","Attendez… on voit l’autre côté de l’annonce de Londres ?"],["Two-Bob","On dirait. Il donne son vrai nom sans hésiter : Harrison Lee. Il paie en scrip Renraku, mais je pense que c’est le gestionnaire de comptes de chez HKB."],["NullJack","Célibataire, très discret. Il ne sort qu’à un endroit : Sherlock & Prince, à Kennington."],["Crown Jewel","Deux collègues qui règlent leurs comptes en public. Prendre un client, c’est choisir un camp."],["Crippen","Sherlock & Prince ? Les Vory m’ont payé pour casser leur salle de poker clandestine, un soir. Un message aux propriétaires."],["Knuckler","Ce n’est plus le territoire des Vory, cela dit."]]},
 {z:"monde",c:"Récupération",t:"Le jour des poubelles",lieu:"Orbite basse → zone de rentrée",paie:"Presque de quoi prendre sa retraite",heat:5,by:"(anonyme)",age:"il y a 2 sem.",
 ad:"Récupérer un conteneur à déchets éjecté d’une plateforme à très haute altitude. Date, heure et identifiant de balise furtive fournis pendant la préparation orbitale.",
 cm:[["FuddyDuddy","Je savais qu’après la fuite des fichiers Explosive Decompression on verrait ce genre de truc. Mais un sac poubelle ?"],["Rigger X","À ce prix, ce qu’il y a dedans vaut une fortune. La fenêtre de récupération sera surveillée de près."],["Orbital DK","Geraldo Solis a quitté Zero-Zone, personne ne sait quand ni comment. Et un bonus vient d’apparaître sur cette annonce. C’est plus gros qu’on le pense."],["Traveler Jones","Il doit avoir presque cent ans, ce type."],["Heimdall-R","Il est en reconstruction très privée depuis les années 70. Peut-être une thérapie de rajeunissement."]]},
-{z:"monde",c:"Données",t:"Nettoyer le marécage",lieu:"DeeCee",paie:"Correcte",heat:3,by:"(anonyme)",age:"il y a 2 sem.",
+{z:"monde",c:"Données",off:1,t:"Nettoyer le marécage",lieu:"DeeCee",paie:"Correcte",heat:3,by:"(anonyme)",age:"il y a 2 sem.",
 ad:"DeeCee devrait être un phare et n’est qu’un trou noir. Trop d’élus sont achetés par les lobbies. Nous cherchons une équipe pour trouver les liens et déterrer la saleté : enquêtes matricielles, talents sociaux, accès aux lieux difficiles.",
 cm:[["Kernel Panic","Ils veulent qu’on escalade le dôme ?"],["Snidewinder","Toujours aussi littéral. Ils veulent qu’on entre dans des bureaux."],["LIberation","La vraie cible, c’est le Parti technocrate. Les républicains ont peur qu’Orion leur vole leurs électeurs. Je parie sur Delaney « Grandma » Thompkins, la directrice de campagne."],["Damocles","Pas de preuves, mais tout le monde sait que les corpos étaient derrière les pannes de courant."],["Giganutz","Revenons au sujet : c’est commandité par une corpo. On ne déterre pas de la saleté, on la fabrique. Et pas sur une cible : sur tous."]]},
 {z:"monde",c:"Données",t:"Spécialistes Infotech demandés !",lieu:"Triangle des Bermudes",paie:"Plusieurs modes de paiement",heat:3,by:"Mr. J0hns0n",age:"il y a 3 sem.",
@@ -274,6 +301,25 @@ cm:[["Kernel Panic","C’est une faute de frappe, le nom ?"],["Rizzler","Non. On
 ,{z:"sea",c:"Sabotage",xmas:1,t:"Petit boulot des fêtes : faire briller Ballard",lieu:"Ballard, marchés de Noël de la marina",paie:"Une avance, puis un gros bonus de fin d’année",heat:3,by:"Lutin_Bleu",age:"il y a 2 h",
 ad:"Joyeuses fêtes, les ombres. Un petit groupe d’employés très motivés (qui tient à rester anonyme) cherche une équipe créative pour une mission de saison : l’une des deux grandes décorations de la marina de Ballard doit partir en fumée avant Noël. Pas l’autre, la nôtre, celle-là on y tient. Il faut savoir se fondre dans la foule, garder le sourire, et surtout : aucune victime. C’est Noël, quand même.",
 cm:[["Sapin_Noir","« Une grande décoration de Ballard » ? Tout le monde sait de quoi il parle. Le gros bouc en paille du marché Nord. Il crame chaque année, c’est devenu un défi sur P2.0."],["Bleach","Cette année, la gouverneure ne rigole plus. La Lone Star a mis une unité complète par statue : patrouilles, drones, un decker, et même un mage avec ses veilleurs. Barrière mystique, clôtures, statue ignifugée. Bonne chance."],["Kilowatt","Paraît que les flics qui gardent les boucs sont des recrues. Et qu’ils se tirent dans les pattes entre unités. Quelqu’un a dû flairer l’occasion."],["Patchwork","La Holiday Animation Co recrute des pères Noël et des lutins pour les spectacles au pied des statues. Juste comme ça."],["Tacoma_Rust","Chaque unité a un Mobmaster avec canon à eau. Si l’eau gèle, ça ne sert plus à grand-chose. Je dis ça, je dis rien."],["Lutin_Bleu","Discrétion, bonne humeur, zéro blessé. Les grincheux s’abstenir."]]}
+/* ---------- CHOIX DE NOËL : ZIC ou indépendants ---------- */
+,{z:"sea",frame:"zic",top:2,c:"Récupération",t:"Mission d’évaluation : échantillon à récupérer",lieu:"Tacoma, parc industriel",paie:"Correcte, versée dans les 24 h",heat:3,by:"ZIC · Division Talents",age:"il y a 3 h",
+ad:"Zeta-Imperial Chemicals recherche une équipe indépendante pour récupérer un échantillon dans les installations d’un concurrent. Livraison rapide, discrétion absolue, aucun contact avec les médias. Ne pas ouvrir le colis. Les équipes retenues pourront être invitées à d’autres missions d’évaluation.",
+cm:[["Patchwork","« Mission d’évaluation ». Ils l’écrivent à chaque fois. Ce sont toujours eux qui évaluent, jamais vous."],["Tacoma_Rust","Le concurrent a un labo à Tacoma, des gardes bien payés et un decker. Je dis ça pour votre assurance-vie."],["Kilowatt","J’ai vu une autre équipe répondre avant vous. Vous n’êtes peut-être pas seuls sur le coup."],["ZIC · Division Talents","Nous remercions tous les candidats pour leur discrétion."]]}
+,{z:"sea",frame:"zic",top:2,c:"Récupération",t:"Suivi d’un collaborateur en arrêt maladie",lieu:"Redmond Barrens, puis Everett",paie:"Généreuse, avec une prime si les documents sont intacts",heat:4,by:"ZIC · Division Talents",age:"il y a 5 h",
+ad:"Un collaborateur de Zeta-Imperial Chemicals a quitté son poste sans préavis alors qu’il suit un traitement. Il peut présenter des symptômes et ne pas se rendre compte de son état. Nous cherchons une équipe humaine et discrète pour le retrouver et le ramener sain et sauf, avec les documents qu’il a emportés. Aucune violence ne sera tolérée à son égard.",
+cm:[["Old_Moss","Un employé malade qui part avec des papiers n’est pas un voleur. C’est quelqu’un qui a lu ce qu’il n’aurait pas dû."],["Redmond_Rat","« Sain et sauf » revient deux fois dans l’annonce. Quand une corpo insiste, c’est pour la galerie."],["Grid_Ghoul","Il y a un « traitement » dans le texte, mais aucun nom de maladie. Personne n’a écrit « soigner »."]]}
+,{z:"sea",frame:"zic",top:2,c:"Protection",t:"Incident de confinement : sécuriser un quartier",lieu:"Puyallup Barrens",paie:"Très élevée, avec prime de discrétion",heat:5,by:"ZIC · Division Talents",age:"il y a 7 h",
+ad:"Un incident de confinement touche un quartier de Puyallup. Zeta-Imperial Chemicals cherche des équipes autonomes pour sécuriser le périmètre, assister les équipes sanitaires et empêcher toute fuite d’information. Contact avec la presse interdit. Équipement de protection fourni.",
+cm:[["Bleach","Quand une corpo paie le triple pour « limiter l’information », ce n’est pas vous qu’elle protège."],["Doc_Ventura","Si ça touche les squatteurs, j’aurai les malades demain matin. Appelez-moi avant de tirer sur quelqu’un."],["Ghost_of_Renton","Équipement de protection fourni. Pour vous. Pas pour eux."]]}
+,{z:"sea",frame:"ind",top:1,c:"Mercenariat",t:"Faveur pour une cliente de la maison",lieu:"Redmond Barrens / Bellevue",paie:"Correcte, plus une dette qu’on n’oublie pas",heat:3,by:"L’Estuaire frelaté",age:"il y a 8 h",
+ad:"Une cliente de la maison a perdu un objet pendant la fusillade de l’autre soir. Elle ne demande rien aux gens qu’elle ne connaît pas, et elle demande aujourd’hui. Il faut le retrouver avant que les Nova Rich ou les Halloweeners ne comprennent ce que c’est. Elle paie, elle remercie, et elle se souvient.",
+cm:[["Kilowatt","Le patron de l’Estuaire ne poste jamais pour lui. Il poste pour quelqu’un qui n’aime pas qu’on dise son nom."],["Nyx-Ø","Deux gangs en guerre et un seul objet. Quelqu’un va se faire une amie, ou une ennemie."],["Redmond_Rat","Si vous répondez, ne passez pas par le Dead Pumpkin. Les Halloweeners ont les yeux partout, ces jours-ci."]]}
+,{z:"sea",frame:"ind",top:1,c:"Données",t:"Une rivière qui sent mauvais",lieu:"Frontière salish, haute vallée de la Snoqualmie",paie:"Modeste, en partie en troc et en faveurs",heat:2,by:"Voix_de_la_Rive",age:"il y a 1 j",
+ad:"Notre rivière sent des choses que nous ne savons pas nommer. Les poissons meurent par dizaines et des enfants sont malades. Nous voulons des preuves que le conseil ne pourra pas ignorer, pas une vengeance. Une personne de notre communauté accompagnera l’équipe, et l’équipe suivra ses règles.",
+cm:[["Cèdre_Rouge","Cette annonce a été lue au conseil. Elle est sincère. Respectez les règles de l’accompagnatrice."],["Trapline","Les rangers salish contrôlent la route. Avec l’accompagnatrice, vous passez. Sans elle, non."],["Tacoma_Rust","Ce genre de produit arrive par camion. Il y a toujours un camion, et quelqu’un qui paie le chauffeur."]]}
+,{z:"monde",frame:"ind",top:1,c:"Courrier / transport",t:"Un client veut changer d’employeur",lieu:"Europe, rendez-vous communiqué après le contact",paie:"Élevée, payée à l’arrivée",heat:4,by:"Fixer_Alpin",age:"il y a 2 j",
+ad:"Un client a quitté son employeur de façon abrupte et cherche un passage discret. Il a des documents, et son ancien employeur a des chasseurs. Il faut des gens capables de voyager sans trace et de ne pas poser de questions sur le contenu du sac.",
+cm:[["Patchwork","« A quitté son employeur de façon abrupte ». C’est un transfuge. Les transfuges coûtent cher à ceux qui les prennent en charge."],["Grid_Ghoul","Le fixer parle d’un hôte matriciel sans nom où le client se cache. Un hôte sans nom, c’est un hôte qui en a eu beaucoup."],["Old_Moss","Les chasseurs d’une grosse boîte voyagent mieux que vous. Ils ont de meilleurs billets."]]}
 ];
 /* Réponses des Johnson, même ordre que P : [qui répond, message, rendez-vous, préfixe du jeton] */
 const R=[
@@ -294,9 +340,17 @@ const R=[
 ["Mr. J0hns0n","Réponse reçue en 0,003 seconde. Deux spécialistes de la Matrice minimum. Je vérifierai.","Embarquement à Miami. Un bateau nommé le Kernel vous attendra.","J0N"]
 /* Spécial fêtes */
 ,["Lutin_Bleu","Super ! Euh… je veux dire : votre candidature est retenue. Venez en civil. Quelques… amis à moi seront dans la salle, ne faites pas attention à eux.","Un bar de Ballard près de la marina, demain à 20 h. Cherchez le gars trop bien coiffé qui sirote un chocolat chaud.","BUC"]
+/* Choix de Noël : ZIC */
+,["ZIC · Division Talents","Merci pour votre candidature. Votre profil a été retenu pour une mission d’évaluation. Veuillez ne pas partager cette offre.","Café du parc industriel de Tacoma, demain à 7 h. Cherchez la personne à la cravate verte.","ZCF"]
+,["ZIC · Division Talents","Nous apprécions votre sens de l’humain. Le dossier du collaborateur vous sera remis sur place.","Parking d’une petite clinique pharmaceutique, Beverly Park Road, Everett, demain à 18 h.","ZSV"]
+,["ZIC · Division Talents","Votre équipe est sélectionnée. Équipement de protection et accréditation provisoire fournis. Aucune photo.","Poste sanitaire provisoire, entrée nord de Puyallup, ce soir à minuit.","ZNT"]
+/* Choix de Noël : indépendants */
+,["L’Estuaire frelaté","Entre. Je te sers quelque chose. Elle viendra te voir en personne, et elle n’aime pas attendre.","L’Estuaire frelaté, arrière-salle, demain à 21 h. Commande une bière, rien d’autre.","DTR"]
+,["Voix_de_la_Rive","Merci d’avoir répondu. Notre accompagnatrice vous attendra. Respectez ses règles, et celles de la rivière.","Pont de l’ancienne route de la Snoqualmie, côté salish, demain à l’aube.","EAU"]
+,["Fixer_Alpin","Je vous lis. Pas de nom ni de lieu avant le premier billet. Si vous venez, venez léger.","Guichet des vols de nuit, aéroport de Seattle-Tacoma. Dans trois jours.","TRF"]
 ];
-const Z=[["tout","Tout"],["sea","Seattle et environs"],["monde","International"],["chaud","SEA·CHAUD"]];
-const C=["Tout",...new Set(P.map(p=>p.c))];
+const Z=[["tout","Tout"],["zic","Offres ZIC"],["inde","Hors ZIC"],["sea","Seattle et environs"],["monde","International"],["chaud","SEA·CHAUD"]];
+const C=["Tout",...new Set(P.filter(p=>!p.off).map(p=>p.c))];
 let fz="tout",fc="Tout",q="";
 let sent={};try{sent=JSON.parse(localStorage.getItem("friteuse-sent")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("friteuse-sent",JSON.stringify(sent))}catch(e){}};
@@ -306,18 +360,25 @@ function chips(){
   $("#fz").innerHTML=Z.map(([k,l])=>`<button data-z="${k}" aria-pressed="${k===fz}">${l}</button>`).join("");
   $("#fc").innerHTML=C.map(c=>`<button data-c="${c}" aria-pressed="${c===fc}">${c}</button>`).join("");
 }
+const ECG='<svg class="ecg" viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true"><polyline class="base" points="0,12 40,12 50,12 56,3 62,21 68,12 100,12 108,12 114,5 120,19 126,12 160,12" pathLength="200"/><polyline class="pulse" points="0,12 40,12 50,12 56,3 62,21 68,12 100,12 108,12 114,5 120,19 126,12 160,12" pathLength="200"/></svg>';
+function frameOpen(p,k){
+  if(p.xmas)return '<div class="xwrap"><div class="wire"></div>';
+  if(p.frame==="zic")return '<div class="zwrap"><div class="zbar"><span class="zlogo" aria-hidden="true">Z<b>+</b>IC</span><span class="zs">Zeta-Imperial · Déterminé à guérir</span>'+ECG+'</div>';
+  if(p.frame==="ind")return '<div class="iwrap" style="--rot:'+(k%2?".5":"-.5")+'deg"><span class="tape t1"></span><span class="tape t2"></span><div class="istrip"><span class="stamp">Pas de patron</span><span class="il">annonce de la rue · aucune corpo</span></div>';
+  return "";
+}
 function render(){
   const s=q.toLowerCase();
-  const L=P.filter(p=>(fz==="tout"||(fz==="chaud"?p.hot:p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
-  L.sort((a,b)=>(b.xmas||0)-(a.xmas||0));
+  const L=P.filter(p=>!p.off&&(fz==="tout"||(fz==="chaud"?p.hot:fz==="zic"?p.frame==="zic":fz==="inde"?p.frame==="ind":p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
+  L.sort((a,b)=>(b.xmas||0)-(a.xmas||0)||(b.top||0)-(a.top||0));
   $("#count").textContent=L.length+" annonce"+(L.length>1?"s":"");
-  $("#list").innerHTML=L.length?L.map(p=>`${p.xmas?'<div class="xwrap"><div class="wire"></div>':""}<details class="post${p.hot?" chaud":""}${p.xmas?" xmas":""}"><summary>
-    <div class="meta"><span class="tag${p.hot?" h":""}${p.xmas?" x":""}">${p.xmas?"🎄 SPÉCIAL FÊTES":p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
+  $("#list").innerHTML=L.length?L.map((p,k)=>`${frameOpen(p,k)}<details class="post${p.hot?" chaud":""}${p.xmas?" xmas":""}${p.frame?" "+p.frame:""}"><summary>
+    <div class="meta"><span class="tag${p.hot?" h":""}${p.xmas?" x":""}${p.frame==="zic"?" z":""}${p.frame==="ind"?" i":""}">${p.xmas?"🎄 SPÉCIAL FÊTES":p.frame==="zic"?"ZIC · OFFRE":p.frame==="ind"?"HORS CONTRAT":p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
     <h2 class="ttl">${p.t}</h2>
     <div class="facts"><span><b>Lieu :</b> ${p.lieu}</span><span><b>Paie :</b> ${p.paie}</span><span><b>Chaleur :</b> ${heat(p.heat)}</span></div>
     <span class="more">${p.cm.length} réponses · toucher pour ouvrir</span></summary>
     <div class="body"><p class="ad">${p.ad}</p>${p.cm.map(([w,x])=>`<div class="cm"><p class="who">&gt; ${w}</p><p>${x}</p></div>`).join("")}
-    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>${p.xmas?"</div>":""}`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>${p.xmas||p.frame?"</div>":""}`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
   watchLights();
 }
 const BULBS=["#ff3b3b","#ffd166","#3bff6b","#4dc3ff","#ff6bd5"];
