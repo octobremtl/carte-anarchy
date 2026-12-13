@@ -60,7 +60,7 @@ function go(k) {
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.t === k);
   for (const [t] of TABS) if (t !== "carte") $("p-" + t).hidden = t !== k;
   $("tabTitle").textContent = TABS.find(([t]) => t === k)[1];
-  if (k === "runs" && !$("runsFrame").src) $("runsFrame").src = "babillard.html?v=16";
+  if (k === "runs" && !$("runsFrame").src) $("runsFrame").src = "babillard.html?v=17";
   render();
   try { sessionStorage.setItem("hub-tab", k); } catch {}
 }
@@ -418,8 +418,21 @@ function watchRolls() {
 syncDiceForm();
 
 /* ---------- Démarrage ---------- */
+/* Babillard : annonces cachées par le MJ (l’iframe dialogue avec le hub par postMessage) */
+let babHidden = {};
+const babWin = () => $("runsFrame")?.contentWindow;
+const babPush = () => babWin()?.postMessage({ type: "bab-state", gm: isGM(), hidden: babHidden }, location.origin);
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || e.source !== babWin()) return;
+  const m = e.data || {};
+  if (m.type === "bab-ready") babPush();
+  if (m.type === "bab-hide" && isGM() && Number.isInteger(m.idx) && m.idx >= 0) be.set("hub/babHidden/p" + m.idx, m.hidden ? true : null);
+});
+window.addEventListener("hub:gm", babPush);
+
 function start() {
   be = window.hub.be;
+  be.on("hub/babHidden", (v) => { babHidden = v || {}; babPush(); });
   for (const k of Object.keys(data)) be.on("hub/" + k, (v) => { data[k] = v || {}; render(); });
   watchRolls(); setInterval(watchRolls, 60000);
 }

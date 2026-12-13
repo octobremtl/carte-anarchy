@@ -212,6 +212,10 @@ body{overflow-x:clip;font:16px/1.55 Nunito,system-ui,sans-serif}
 <style>
 .rep{margin-top:14px;font:600 15px "IBM Plex Mono",monospace;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
 .rep:hover,.rep:focus-visible{background:var(--acc);color:#000;outline:none}
+.gmbox{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border:1px dashed #f5b942;border-radius:8px;background:#2b2200;color:#ffd166;font:600 14px "IBM Plex Mono",monospace;cursor:pointer}
+.gmbox input{width:20px;height:20px;accent-color:#f5b942;flex:none}
+.post.gmhid{opacity:.62;outline:2px dashed #f5b942;outline-offset:-2px}
+.lockb{color:#f5b942;font-weight:700}
 #dlg{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-items:center;padding:16px}
 #dlg .box{background:var(--pan);border:1px solid var(--acc);border-radius:12px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px}
 #dlg h3{font:700 20px/1.2 "Chakra Petch",sans-serif;margin:0 0 4px}
@@ -367,18 +371,28 @@ function frameOpen(p,k){
   if(p.frame==="ind")return '<div class="iwrap" style="--rot:'+(k%2?".5":"-.5")+'deg"><span class="tape t1"></span><span class="tape t2"></span><div class="istrip"><span class="stamp">Pas de patron</span><span class="il">annonce de la rue · aucune corpo</span></div>';
   return "";
 }
+let gm=false,hid={};
+const isHid=i=>!!hid["p"+i];
+addEventListener("message",e=>{
+  if(e.origin!==location.origin||e.source!==parent)return;
+  const m=e.data||{};
+  if(m.type==="bab-state"){gm=!!m.gm;hid=m.hidden||{};if(!$("#board").classList.contains("hide"))render()}
+});
+try{if(parent!==window)parent.postMessage({type:"bab-ready"},location.origin)}catch(e){}
 function render(){
   const s=q.toLowerCase();
-  const L=P.filter(p=>!p.off&&(fz==="tout"||(fz==="chaud"?p.hot:fz==="zic"?p.frame==="zic":fz==="inde"?p.frame==="ind":p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
+  const opened=new Set([...document.querySelectorAll("#list details[open]")].map(d=>d.dataset.i));
+  const L=P.filter(p=>!p.off&&(gm||!isHid(P.indexOf(p)))&&(fz==="tout"||(fz==="chaud"?p.hot:fz==="zic"?p.frame==="zic":fz==="inde"?p.frame==="ind":p.z===fz))&&(fc==="Tout"||p.c===fc)&&(!s||JSON.stringify(p).toLowerCase().includes(s)));
   L.sort((a,b)=>(b.xmas||0)-(a.xmas||0)||(b.top||0)-(a.top||0));
   $("#count").textContent=L.length+" annonce"+(L.length>1?"s":"");
-  $("#list").innerHTML=L.length?L.map((p,k)=>`${frameOpen(p,k)}<details class="post${p.hot?" chaud":""}${p.xmas?" xmas":""}${p.frame?" "+p.frame:""}"><summary>
-    <div class="meta"><span class="tag${p.hot?" h":""}${p.xmas?" x":""}${p.frame==="zic"?" z":""}${p.frame==="ind"?" i":""}">${p.xmas?"🎄 SPÉCIAL FÊTES":p.frame==="zic"?"ZIC · OFFRE":p.frame==="ind"?"HORS CONTRAT":p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span></div>
+  $("#list").innerHTML=L.length?L.map((p,k)=>`${frameOpen(p,k)}<details data-i="${P.indexOf(p)}" class="post${isHid(P.indexOf(p))?" gmhid":""}${p.hot?" chaud":""}${p.xmas?" xmas":""}${p.frame?" "+p.frame:""}"><summary>
+    <div class="meta"><span class="tag${p.hot?" h":""}${p.xmas?" x":""}${p.frame==="zic"?" z":""}${p.frame==="ind"?" i":""}">${p.xmas?"🎄 SPÉCIAL FÊTES":p.frame==="zic"?"ZIC · OFFRE":p.frame==="ind"?"HORS CONTRAT":p.hot?"SEA·CHAUD":p.z==="sea"?"SEA":"MONDE"}</span><span>${p.c}</span><span>${p.by}</span><span>${p.age}</span>${gm&&isHid(P.indexOf(p))?'<span class="lockb">🔒 CACHÉE AUX JOUEURS</span>':""}</div>
     <h2 class="ttl">${p.t}</h2>
     <div class="facts"><span><b>Lieu :</b> ${p.lieu}</span><span><b>Paie :</b> ${p.paie}</span><span><b>Chaleur :</b> ${heat(p.heat)}</span></div>
     <span class="more">${p.cm.length} réponses · toucher pour ouvrir</span></summary>
     <div class="body"><p class="ad">${p.ad}</p>${p.cm.map(([w,x])=>`<div class="cm"><p class="who">&gt; ${w}</p><p>${x}</p></div>`).join("")}
-    <button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>${p.xmas||p.frame?"</div>":""}`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+    ${gm?`<label class="gmbox"><input type="checkbox" data-hide="${P.indexOf(p)}"${isHid(P.indexOf(p))?" checked":""}> 🔒 Offre cachée aux joueurs</label>`:""}<button class="rep" data-i="${P.indexOf(p)}">${sent[P.indexOf(p)]?"Réponse envoyée · revoir le message":"Contacter le Johnson"}</button></div></details>${p.xmas||p.frame?"</div>":""}`).join(""):`<p class="empty">Rien ici. Le fond de la friteuse est vide.</p>`;
+  document.querySelectorAll("#list details").forEach(d=>{if(opened.has(d.dataset.i))d.open=true});
   watchLights();
 }
 const BULBS=["#ff3b3b","#ffd166","#3bff6b","#4dc3ff","#ff6bd5"];
@@ -443,6 +457,9 @@ function openDlg(i){
   $("#f1").classList.remove("hide");$("#out").classList.add("hide");$("#f1").reset();$("#alias").focus();
 }
 function closeDlg(){clearTimeout(timer);$("#dlg").classList.add("hide");cur=-1;render()}
+$("#list").addEventListener("change",e=>{const c=e.target.closest("input[data-hide]");if(!c||!gm)return;
+  hid={...hid};if(c.checked)hid["p"+c.dataset.hide]=true;else delete hid["p"+c.dataset.hide];
+  try{parent.postMessage({type:"bab-hide",idx:+c.dataset.hide,hidden:c.checked},location.origin)}catch(x){}render()});
 $("#list").addEventListener("click",e=>{const b=e.target.closest(".rep");if(b)openDlg(+b.dataset.i)});
 $("#dlg").addEventListener("click",e=>{if(e.target.closest(".x")||e.target.id==="dlg")closeDlg()});
 $("#f1").addEventListener("submit",e=>{
