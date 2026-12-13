@@ -214,6 +214,7 @@ textarea.in{resize:vertical;line-height:1.45}
   <div class="sw" id="aCol"></div>
   <label for="aImg">Image (facultatif)</label>
   <input type="file" id="aImg" accept="image/*">
+  <input type="text" id="aUrl" inputmode="url" placeholder="… ou adresse web : https://…/portrait.png" autocomplete="off" style="margin-top:6px">
   <label style="display:flex;gap:8px;align-items:center" id="aHidWrap"><input type="checkbox" id="aHid"> Caché aux joueurs</label>
   <div class="acts"><button class="b" id="aCancel">Annuler</button><button class="b pri" id="aOk">Ajouter</button></div>
 </dialog>
@@ -250,6 +251,13 @@ textarea.in{resize:vertical;line-height:1.45}
   <div class="acts"><button class="b" id="rCancel" type="button">Annuler</button><button class="b pri" id="rOk" type="button">Utiliser l'adresse</button></div>
 </dialog>
 <input type="file" id="fMap" accept="image/*" hidden>
+<dialog id="dTimg">
+  <h2>Image du jeton</h2>
+  <button class="b" id="tFile" type="button" style="width:100%">Choisir un fichier…</button>
+  <label for="tUrl">… ou adresse web de l'image</label>
+  <input type="text" id="tUrl" inputmode="url" placeholder="https://…/portrait.png" autocomplete="off">
+  <div class="acts"><button class="b" id="tNone" type="button" style="margin-right:auto">Retirer l'image</button><button class="b" id="tCancel" type="button">Annuler</button><button class="b pri" id="tOk" type="button">Utiliser</button></div>
+</dialog>
 <input type="file" id="fTok" accept="image/*" hidden>
 <div id="toast"></div>
 
@@ -340,7 +348,7 @@ textarea.in{resize:vertical;line-height:1.45}
   <iframe id="runsFrame" title="Babillard des runs"></iframe>
 </section>
 
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 <script type="module" src="hub.js?v=15"></script>
 </body>
 </html>

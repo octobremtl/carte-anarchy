@@ -119,6 +119,18 @@ async function mapFromUrl(url) {
   const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
   return { url, w: Math.round(im.naturalWidth * k), h: Math.round(im.naturalHeight * k) };
 }
+// Image de jeton depuis une adresse web : copie 128 px si possible, sinon lien direct.
+const okImgUrl = (u) => typeof u === "string" && /^https:\/\/[^\s"'()\\]+$/i.test(u);
+async function tokenFromUrl(url) {
+  url = (url || "").trim();
+  if (!okImgUrl(url)) throw new Error("Adresse invalide (elle doit commencer par https://)");
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (r.ok) { const b = await r.blob(); if (b.type.startsWith("image/")) return await shrinkToken(b); }
+  } catch {}
+  await new Promise((ok, ko) => { const i = new Image(); i.onload = () => (i.naturalWidth ? ok() : ko(new Error("pas une image"))); i.onerror = () => ko(new Error("pas une image")); i.src = url; });
+  return url;
+}
 const URL_HELP = "Cette adresse n'est pas une image. Sur la page, appuie longuement sur la carte et choisis « Copier l'adresse de l'image ».";
 async function shrinkToken(file) {
   const im = await loadImg(file);
@@ -238,7 +250,7 @@ function renderTokens() {
     el.style.width = el.style.height = px + "px";
     el.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : "#2fb6c9");
     el.style.fontSize = px * 0.32 + "px";
-    const img = typeof t.img === "string" && t.img.startsWith("data:image/") ? t.img : "";
+    const img = typeof t.img === "string" && (t.img.startsWith("data:image/") || okImgUrl(t.img)) ? t.img : "";
     el.style.backgroundImage = img ? `url("${img}")` : "";
     el.firstChild.textContent = img ? "" : initials(t.name);
     el.lastChild.textContent = (t.name || "") + (t.hidden ? " (caché)" : "");
@@ -428,7 +440,7 @@ $("aCol").replaceChildren(...COLORS.map((c) => {
 }));
 $("bAdd").onclick = () => {
   if (!map) return toast("Il faut d'abord une carte");
-  $("aName").value = ""; $("aImg").value = ""; $("aHid").checked = false;
+  $("aName").value = ""; $("aImg").value = ""; $("aUrl").value = ""; $("aHid").checked = false;
   $("aKind").value = isGM ? "pnj" : "pj";
   $("dAdd").showModal();
 };
@@ -438,7 +450,10 @@ $("aOk").onclick = async () => {
   const name = $("aName").value.trim() || "Jeton";
   const kind = isGM ? $("aKind").value : "pj";
   let img = "";
-  try { if ($("aImg").files[0]) img = await shrinkToken($("aImg").files[0]); } catch { toast("Image illisible"); }
+  try {
+    if ($("aImg").files[0]) img = await shrinkToken($("aImg").files[0]);
+    else if ($("aUrl").value.trim()) img = await tokenFromUrl($("aUrl").value);
+  } catch (err) { return toast(/pas une image/.test(err.message) ? URL_HELP : (err.message || "Image illisible"), 6000); }
   const cx = (innerWidth / 2 - view.x) / view.s / map.w, cy = (innerHeight / 2 - view.y) / view.s / map.h;
   await be.set(tokPath(newId()), {
     name, kind, color: kind === "pnj" && addColor === COLORS[0] ? "#e8366f" : addColor,
@@ -470,7 +485,17 @@ function resize(d) {
 $("sSmall").onclick = () => resize(map?.snap ? -1 : -.5);
 $("sBig").onclick = () => resize(map?.snap ? 1 : .5);
 $("sDel").onclick = () => confirmTap($("sDel"), "Supprimer", () => { if (sel) { const id = sel; closeSheet(); be.del(tokPath(id)); } });
-$("sImg").onclick = () => $("fTok").click();
+$("sImg").onclick = () => { $("tUrl").value = ""; $("dTimg").showModal(); };
+$("tFile").onclick = () => { $("dTimg").close(); $("fTok").click(); };
+$("tCancel").onclick = () => $("dTimg").close();
+$("tNone").onclick = () => { if (sel) be.upd(tokPath(sel), { img: "" }); $("dTimg").close(); };
+$("tOk").onclick = async () => {
+  if (!sel) return $("dTimg").close();
+  const id = sel; $("tOk").disabled = true;
+  try { await be.upd(tokPath(id), { img: await tokenFromUrl($("tUrl").value) }); $("dTimg").close(); }
+  catch (err) { toast(/pas une image/.test(err.message) ? URL_HELP : err.message, 6000); }
+  $("tOk").disabled = false;
+};
 $("fTok").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f || !sel) return;
   try { await be.upd(tokPath(sel), { img: await shrinkToken(f) }); } catch { toast("Image illisible"); }
